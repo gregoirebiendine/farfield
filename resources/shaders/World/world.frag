@@ -3,6 +3,7 @@
 in vec3 currentPos;
 in vec3 currentNormal;
 in vec2 currentUvs;
+in float currentAo;
 in vec4 atlasUvBounds;
 flat in uint currentLayer;
 flat in uint currentRotation;
@@ -57,5 +58,5 @@ void main()
     vec4 texColor = textureLod(Textures, vec3(atlasUvs, currentLayer), 0.0);
     if (texColor.a < 0.1)
         discard;
-    FragColor = texColor * vec4(0.9f,0.9f,0.9f,1.f) * (diffuse + ambient);
+    FragColor = texColor * vec4(0.9f,0.9f,0.9f,1.f) * (diffuse + ambient) * currentAo;
 }

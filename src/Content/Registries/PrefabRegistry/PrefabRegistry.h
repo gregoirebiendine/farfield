@@ -18,7 +18,7 @@ using json = nlohmann::json;
 
 struct PrefabBlockData
 {
-    short x, y, z;
+    short x = 0, y = 0, z = 0;
     Material mat;
 };
 

@@ -12,7 +12,7 @@
 #include "Settings.h"
 #include "InputState.h"
 
-const std::unordered_map<int, int> SCREEN_SIZES = {
+static const std::unordered_map<int, int> SCREEN_SIZES = {
     {4320, 7680},
     {2160, 3840},
     {1440, 2560},

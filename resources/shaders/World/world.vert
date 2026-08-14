@@ -20,6 +20,7 @@ uniform mat4 ModelMatrix;
 out vec3 currentPos;
 out vec3 currentNormal;
 out vec2 currentUvs;
+out float currentAo;
 out vec4 atlasUvBounds;
 flat out uint currentLayer;
 flat out uint currentRotation;
@@ -60,6 +61,7 @@ void main()
     currentPos = worldPos.xyz;
     currentNormal = NORMALS[normalIndex];
     currentUvs = vec2(float(u), float(v));
+    currentAo = mix(0.55, 1.0, float(ao) / 3.0);
     atlasUvBounds = vec4(slot.u0, slot.v0, slot.u1, slot.v1);
     currentLayer = slot.layer;
     currentRotation = rotation;

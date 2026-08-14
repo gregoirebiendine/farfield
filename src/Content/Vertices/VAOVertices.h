@@ -1,13 +1,17 @@
 #ifndef FARFIELD_VERTEX_H
 #define FARFIELD_VERTEX_H
 
+#include <cstdint>
 #include <glm/glm.hpp>
 
 struct PackedBlockVertex {
     uint32_t data1;  // position + normal index + rotation + ambient occlusion
     uint32_t data2;  // uv + texId
 
-    PackedBlockVertex() : data1(0), data2(0) {}
+    PackedBlockVertex() :
+        data1(0),
+        data2(0)
+    {}
 
     PackedBlockVertex(
         const uint8_t x, const uint8_t y, const uint8_t z,

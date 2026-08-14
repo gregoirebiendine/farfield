@@ -2,47 +2,49 @@
 #define FARFIELD_TERRAINGENERATOR_H
 
 #include <iostream>
-#include <random>
-
-#include <FastNoiseLite.h>
-#include <glm/glm.hpp>
 
 #include "BlockRegistry.h"
 #include "PrefabRegistry.h"
-#include "NeighborAccess.h"
 #include "Chunk.h"
-#include "Utils.h"
+#include "ChunkData.h"
+#include "Noise.h"
+#include "Maths.h"
+
+struct HeightMap {
+    std::array<int, Constants::Chunk::AREA> h{};
+    int min = 0;
+    int max = 0;
+};
 
 class TerrainGenerator
 {
-    static constexpr int BASE_HEIGHT = 64;
-    static constexpr float AMPLITUDE = 8.f;
-
     // Registries
     const BlockRegistry& blockRegistry;
     const PrefabRegistry& prefabRegistry;
 
-    // Seed & noise
-    const int seed = 3120;
-    FastNoiseLite noise{seed};
+    // World Seed
+    WorldSeeds seeds;
 
-    // BlockId cache
-    const BlockId stone;
-    const BlockId dirt;
-    const BlockId grass;
-    const BlockId air;
+    // Material cache
+    const Material stone;
+    const Material dirt;
+    const Material grass;
+    const Material air;
+    const Material oakLeaves;
 
-    [[nodiscard]] int getTerrainHeight(int worldX, int worldZ) const;
-    [[nodiscard]] static int findGroundLevel(const NeighborAccess& neighbors, int worldX, int worldZ);
-    [[nodiscard]] uint32_t getDecorationSeed(int chunkX, int chunkZ) const;
+    // Prefab cache
+    PrefabId oakTree1;
 
-    void placePrefab(NeighborAccess& neighbors, const std::string& prefabName, const ChunkPos& pos) const;
+    [[nodiscard]] HeightMap computeHeightMap(int cx, int cz) const;
+    [[nodiscard]] bool hasTreeInCell(int cellX, int cellZ, int& outTx, int& outTz) const noexcept;
+    [[nodiscard]] ChunkData generateTerrain(const ChunkPos& cp) const;
+    void generateDecoration(const ChunkPos& cp, ChunkData& chunkData) const;
+    void stampPrefab(ChunkData& chunkData, const ChunkPos& cp, int tx, int ty, int tz, const PrefabMeta& prefab) const;
+    void stampBlock(ChunkData& chunkData, const ChunkPos& cp, int wx, int wy, int wz, Material mat) const;
 
     public:
-        explicit TerrainGenerator(const BlockRegistry& _blockRegistry, const PrefabRegistry& _prefabRegistry);
-
-        void generate(Chunk& chunk) const;
-        void decorate(const Chunk& chunk, NeighborAccess& neighbors) const;
+        explicit TerrainGenerator(const BlockRegistry& _blockRegistry, const PrefabRegistry& _prefabRegistry, uint64_t playerSeed);
+        [[nodiscard]] ChunkData generate(const ChunkPos& cp) const;
 };
 
 #endif
