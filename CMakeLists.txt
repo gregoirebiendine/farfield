@@ -5,6 +5,7 @@ set(CMAKE_CXX_STANDARD 26)
 
 set(CMAKE_CXX_ABI_COMPILED ON)
 
+# GLOB CPP Files
 file(
     GLOB_RECURSE SOURCES ${CMAKE_CURRENT_SOURCE_DIR}/src/*.cpp
 )
@@ -16,12 +17,11 @@ list(
     ${CMAKE_CURRENT_SOURCE_DIR}/lib/stbi/stb_image.cpp
 )
 
-#Headers
+# Headers
 set(
     HEADERS
     ${CMAKE_SOURCE_DIR}/lib
     ${CMAKE_SOURCE_DIR}/lib/json
-    ${CMAKE_SOURCE_DIR}/lib/fastnoiselite
     ${CMAKE_SOURCE_DIR}/lib/fmt/include
 
     ${CMAKE_SOURCE_DIR}/src/Engine
@@ -43,9 +43,8 @@ set(
     ${CMAKE_SOURCE_DIR}/src/Content/
     ${CMAKE_SOURCE_DIR}/src/Content/Vertices
     ${CMAKE_SOURCE_DIR}/src/Content/Chunks/Chunk
-    ${CMAKE_SOURCE_DIR}/src/Content/Chunks/ChunkManager
     ${CMAKE_SOURCE_DIR}/src/Content/Chunks/ChunkMesh
-    ${CMAKE_SOURCE_DIR}/src/Content/Chunks/ChunkMeshManager
+    ${CMAKE_SOURCE_DIR}/src/Content/Chunks/ChunkMesher
     ${CMAKE_SOURCE_DIR}/src/Content/GUI
     ${CMAKE_SOURCE_DIR}/src/Content/GUI/GUIController
     ${CMAKE_SOURCE_DIR}/src/Content/GUI/GUIPanel
@@ -56,7 +55,6 @@ set(
     ${CMAKE_SOURCE_DIR}/src/Content/GUI/Widgets/ShapeWidget
     ${CMAKE_SOURCE_DIR}/src/Content/Meshes
     ${CMAKE_SOURCE_DIR}/src/Content/Meshes/EntityMeshData
-    ${CMAKE_SOURCE_DIR}/src/Content/NeighborAccess
     ${CMAKE_SOURCE_DIR}/src/Content/PlayerController
     ${CMAKE_SOURCE_DIR}/src/Content/TerrainGenerator
     ${CMAKE_SOURCE_DIR}/src/Content/World

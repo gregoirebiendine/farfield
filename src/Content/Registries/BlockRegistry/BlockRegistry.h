@@ -81,6 +81,8 @@ class BlockRegistry
         BlockId getByName(const std::string& name) const;
         bool isEqual(BlockId id, const std::string& name) const;
         bool isAir(BlockId id) const;
+        bool isAir(const Material& mat) const;
+        bool isOpaque(BlockId id) const;
 
         std::vector<BlockId> getAll() const;
 };

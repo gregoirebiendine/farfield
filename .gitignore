@@ -49,6 +49,5 @@ build
 
 # debug information files
 *.dwo
-/docs
 
 farfield

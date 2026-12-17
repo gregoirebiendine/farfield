@@ -40,8 +40,9 @@ void PlayerController::handleInputs(const InputState& inputs, Viewport& viewport
     this->lastRaycast = Raycast::cast(this->world, pos + camera.eyeOffset, forward);
 
     // Left Mouse Button (Break block)
-    if (inputs.isMouseButtonPressed(Inputs::Mouse::LEFT) && this->lastRaycast.hasHitBlock())
+    if (inputs.isMouseButtonPressed(Inputs::Mouse::LEFT) && this->lastRaycast.hasHitBlock()) {
         this->world.setBlock(this->lastRaycast.pos.x, this->lastRaycast.pos.y, this->lastRaycast.pos.z, "core:air");
+    }
 
     // Right Mouse Button (Place block)
     if (inputs.isMouseButtonPressed(Inputs::Mouse::RIGHT) && this->lastRaycast.hasHitBlock() && !this->world.isEntityAt(this->lastRaycast.previousPos))

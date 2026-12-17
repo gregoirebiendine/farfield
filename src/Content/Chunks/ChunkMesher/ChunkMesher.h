@@ -1,0 +1,24 @@
+#ifndef FARFIELD_CHUNKMESHER_H
+#define FARFIELD_CHUNKMESHER_H
+
+#include "ChunkMesh.h"
+#include "Padded.h"
+
+using ChunkMeshMap = std::unordered_map<ChunkPos, ChunkMesh, ChunkPosHash>;
+
+class ChunkMesher
+{
+    static int computeAO(const Padded& p, const BlockRegistry& blockRegistry, int x, int y, int z, int face, int corner);
+    static void emitQuad(MeshData& out, int x, int y, int z, int face, BlockRotation rotation, TextureId texId, const std::array<int, 4>& ao);
+
+    static std::string getTextureName(const BlockMeta& meta, MaterialFace face, BlockRotation rot);
+    static MaterialFace remapHorizontal(MaterialFace face, BlockRotation rot);
+    static MaterialFace remapAxis(MaterialFace face, BlockRotation rot);
+
+    public:
+        ChunkMesher() = default;
+
+        static void buildMesh(Padded& chunkData, const BlockRegistry& blockRegistry, const TextureRegistry& textureRegistry, MeshData& out);
+};
+
+#endif

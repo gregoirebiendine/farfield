@@ -15,70 +15,29 @@
 #include <glm/gtx/transform.hpp>
 
 #include "BlockRegistry.h"
+#include "ChunkData.h"
 #include "ChunkPos.h"
 #include "ChunkState.h"
 #include "Utils.h"
 
-using BlockStorage = std::array<Material, 16*16*16>;
+struct Chunk
+{
+    ChunkPos position{0, 0, 0};
+    ChunkData data{};
+    ChunkState state{ChunkState::UNLOADED};
 
-class Chunk {
-    public:
-        static constexpr uint8_t SIZE = 16;
-        static constexpr uint16_t VOLUME = SIZE * SIZE * SIZE;
+    uint32_t version{0};
+    uint8_t readyNeighbours{0};
+    bool neighboursNotified{false};
 
-        explicit Chunk(ChunkPos pos);
-        Chunk(const Chunk&) = delete;
-        Chunk& operator=(const Chunk&) = delete;
-        Chunk(Chunk&& other) noexcept;
-        Chunk& operator=(Chunk&& other) noexcept;
-
-        uint8_t acquireRead() const;
-        void releaseRead() const;
-
-        [[nodiscard]] BlockStorage getBlockSnapshot() const;
-
-        [[nodiscard]] Material getBlock(uint8_t x, uint8_t y, uint8_t z) const;
-        [[nodiscard]] bool isAir(uint8_t x, uint8_t y, uint8_t z) const;
-
-        void setBlock(uint8_t x, uint8_t y, uint8_t z, Material mat);
-        void fill(glm::ivec3 from, glm::ivec3 to, Material mat);
-
-        void setBlockDirect(uint8_t x, uint8_t y, uint8_t z, Material mat);
-        void fillDirect(glm::ivec3 from, glm::ivec3 to, Material mat);
-
-        bool swapBuffers();
-        [[nodiscard]] bool hasPendingChanges() const;
-        void finalizeGeneration();
-
-        [[nodiscard]] glm::mat4 getChunkModel() const;
-        [[nodiscard]] ChunkPos getPosition() const;
-
-        [[nodiscard]] ChunkState getState() const;
-        void setState(ChunkState newState);
-
-        [[nodiscard]] bool isDirty() const;
-        void setDirty(bool isDirty);
-
-        [[nodiscard]] uint64_t getGenerationID() const;
-        void bumpGenerationID();
-
-    private:
-        ChunkPos position;
-
-        BlockStorage blockBuffers[2]{};
-        std::atomic<uint8_t> bufferReadIndex{0};
-        mutable std::atomic<uint32_t> bufferActiveReaders{0};
-        std::atomic<bool> pendingChanges{false};
-
-        // Chunk lifecycle state
-        std::atomic<ChunkState> state{ChunkState::UNLOADED};
-        std::atomic<uint64_t> generationID{0};
-        std::atomic<bool> dirty{false};
-
-        [[nodiscard]] uint8_t getWriteIndex() const
-        {
-            return 1 - this->bufferReadIndex.load(std::memory_order_acquire);
-        }
+    [[nodiscard]] glm::mat4 getChunkModel() const
+    {
+        return glm::translate(glm::vec3(
+            static_cast<float>(position.x * Constants::Chunk::SIZE),
+            static_cast<float>(position.y * Constants::Chunk::SIZE),
+            static_cast<float>(position.z * Constants::Chunk::SIZE)
+        ));
+    }
 };
 
 #endif

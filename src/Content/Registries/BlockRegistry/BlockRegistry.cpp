@@ -4,7 +4,15 @@
 
 BlockRegistry::BlockRegistry()
 {
-    this->registerBlock({"core","air",true,0.f,RotationType::NONE,{}});
+    this->registerBlock({
+        .registerNamespace = "core",
+        .blockName = "air",
+        .transparent = true,
+        .hardness = 0.f,
+        .rotation = RotationType::NONE,
+        .blockFaces = {}
+    });
+
     this->registerBlocksFromFile("core");
 }
 
@@ -89,7 +97,6 @@ bool BlockRegistry::isEqual(const BlockId id, const std::string& name) const
 {
     if (id >= this->blocks.size())
         throw std::out_of_range("[BlockRegistry::isEqual] Out of range BlockID : " + std::to_string(id));
-
     return this->blocks[id].getFullName() == name;
 }
 
@@ -98,6 +105,16 @@ bool BlockRegistry::isAir(const BlockId id) const
     if (id >= this->blocks.size())
         throw std::out_of_range("[BlockRegistry::isAir] Out of range BlockID : " + std::to_string(id));
     return this->blocks[id].getFullName() == "core:air";
+}
+
+bool BlockRegistry::isAir(const Material& mat) const
+{
+    return this->isAir(mat.getBlockId());
+}
+
+bool BlockRegistry::isOpaque(const BlockId id) const
+{
+    return !this->isAir(id) && !this->get(id).transparent;
 }
 
 std::vector<BlockId> BlockRegistry::getAll() const

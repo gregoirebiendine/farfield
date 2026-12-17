@@ -33,14 +33,14 @@ namespace ECS
             void setMouseCaptured(const bool captured)
             {
                 if (!captured)
-                    firstCapture = true;
-                mouseCaptured = captured;
+                    this->firstCapture = true;
+                this->mouseCaptured = captured;
             }
 
             [[nodiscard]] bool isMouseCaptured() const { return this->mouseCaptured; }
             [[nodiscard]] const glm::mat4& getViewMatrix() const { return viewMatrix; }
-            [[nodiscard]] const glm::mat4& getProjectionMatrix() const { return projectionMatrix; }
-            [[nodiscard]] const glm::vec3& getCameraPosition() const { return cameraPosition; }
+            [[nodiscard]] const glm::mat4& getProjectionMatrix() const { return this->projectionMatrix; }
+            [[nodiscard]] const glm::vec3& getCameraPosition() const { return this->cameraPosition; }
 
             void update(Handler &handler, [[maybe_unused]] float dt) override
             {
