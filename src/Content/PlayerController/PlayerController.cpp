@@ -33,11 +33,10 @@ void PlayerController::render()
 
 void PlayerController::handleInputs(const InputState& inputs, Viewport& viewport)
 {
-    const auto& pos = this->world.getECS().getComponent<ECS::Position>(this->playerEntity);
     const auto& camera = this->world.getECS().getComponent<ECS::Camera>(this->playerEntity);
     const auto& forward = ECS::CameraSystem::getForwardVector(camera);
 
-    this->lastRaycast = Raycast::cast(this->world, pos + camera.eyeOffset, forward);
+    this->lastRaycast = Raycast::cast(this->world, this->cameraSystem.getCameraPosition(), forward);
 
     // Left Mouse Button (Break block)
     if (inputs.isMouseButtonPressed(Inputs::Mouse::LEFT) && this->lastRaycast.hasHitBlock()) {

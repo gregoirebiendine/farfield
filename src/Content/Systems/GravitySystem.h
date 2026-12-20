@@ -18,10 +18,10 @@ namespace ECS
                 view.forEach([&]([[maybe_unused]] EntityId id, Velocity& vel, const Gravity& gravity, const CollisionBox& box)
                 {
                     if (box.isGrounded)
-                          vel.y = -gravity.strength;
+                        vel.y = -gravity.strength;
                     else {
-                          vel.y -= gravity.strength;
-                          vel.y = glm::max(vel.y, gravity.terminalVelocity);
+                        vel.y = (vel.y - gravity.strength) * gravity.drag;
+                        vel.y = glm::max(vel.y, gravity.terminalVelocity);
                     }
                 });
             }

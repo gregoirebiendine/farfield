@@ -16,6 +16,11 @@ namespace ECS
         }
     };
 
+    struct PreviousPosition : glm::vec3
+    {
+        using glm::vec3::vec3;
+    };
+
     struct Velocity : glm::vec3
     {
         using glm::vec3::vec3;

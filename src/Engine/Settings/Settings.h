@@ -12,7 +12,7 @@ class Settings
 
     // Camera settings
     uint8_t viewDistance{8};
-    uint8_t fov{100};
+    uint8_t fov{90};
 
     // Window settings
     bool fullscreen{false};

@@ -25,27 +25,29 @@ namespace ECS::InventoryUtils
 
 namespace ECS::Creator
 {
-    inline IEntity createPlayer(Handler& handler, const World& world)
+    inline IEntity createPlayer(Handler& handler, const Registries& registries)
     {
+        const auto& itemRegistry = registries.get<ItemRegistry>();
         // const auto mesh = world.getRegistries().get<MeshRegistry>().get("player");
         // const auto texture = world.getRegistries().get<TextureRegistry>().getByName("player");
         const auto player = handler.createEntity();
 
         handler.addComponent(player, Position{11.5f, 73.f, 11.5f});
+        handler.addComponent(player, PreviousPosition{11.5f, 73.f, 11.5f});
         handler.addComponent(player, Velocity{});
         handler.addComponent(player, Rotation{});
         handler.addComponent(player, Camera{});
         handler.addComponent(player, PlayerInput{});
         handler.addComponent(player, Gravity{});
         handler.addComponent(player, Friction{});
-        handler.addComponent(player, CollisionBox{{0.4f, 0.9f, 0.4f}});
+        handler.addComponent(player, CollisionBox{{0.3f, 0.9f, 0.3f}});
         handler.addComponent(player, Hotbar{});
         handler.addComponent(player, InternalInventory{});
         handler.addComponent(player, Equipments{});
         // handler.addComponent(player, MeshRef{ mesh, texture });
 
-        handler.getComponent<Hotbar>(player).items[0] = world.getRegistries().get<ItemRegistry>().createStack("core:iron_sword", 1);
-        handler.getComponent<Hotbar>(player).items[1] = world.getRegistries().get<ItemRegistry>().createStack("core:iron_ingot", 9);
+        handler.getComponent<Hotbar>(player).items[0] = itemRegistry.createStack("core:iron_sword", 1);
+        handler.getComponent<Hotbar>(player).items[1] = itemRegistry.createStack("core:iron_ingot", 9);
 
         return player;
     }
@@ -57,12 +59,13 @@ namespace ECS::Creator
         const auto zombie = handler.createEntity();
 
         handler.addComponent(zombie, Position{7.5f, 73.f, 7.5f});
+        handler.addComponent(zombie, PreviousPosition{7.5f, 73.f, 7.5f});
         handler.addComponent(zombie, Rotation{});
         handler.addComponent(zombie, Velocity{});
         handler.addComponent(zombie, Gravity{});
         handler.addComponent(zombie, CollisionBox{{0.45f, 1.f, 0.3f}});
         handler.addComponent(zombie, Equipments{});
-        handler.addComponent(zombie, MeshRef{ mesh, texture });
+        handler.addComponent(zombie, MeshRef{ .mesh = mesh, .texId = texture });
 
         InventoryUtils::equipHand(handler, zombie, world.getRegistries().get<ItemRegistry>().createStack("core:iron_sword", 1));
 

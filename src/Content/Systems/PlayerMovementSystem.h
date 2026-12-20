@@ -13,9 +13,10 @@ namespace ECS
 {
     class PlayerMovementSystem : public ISystem
     {
-        static constexpr float ACCELERATION = 0.04f;
-        static constexpr float MAX_SPEED    = 0.075f;
-        static constexpr float JUMP_FORCE   = 0.136f;
+        // Blocks per ticks.
+        static constexpr float GROUND_ACCEL = 0.0161f;
+        static constexpr float AIR_ACCEL = 0.0024f;
+        static constexpr float JUMP_FORCE = 0.15f;
 
         public:
             void update(Handler &handler, [[maybe_unused]] float deltaTime) override
@@ -24,12 +25,10 @@ namespace ECS
                 auto& frictionPool = handler.getPool<Friction>();
 
                 view.forEach([&]([[maybe_unused]] const EntityId id, PlayerInput& input, const Camera& camera, Velocity& vel, const CollisionBox& box) {
-                    float friction = 0.8f;
-
-                    if (frictionPool.has(id)) {
-                        const auto&[ground, air] = frictionPool.get(id);
-                        friction = box.isGrounded ? ground : air;
-                    }
+                    constexpr Friction fallback{};
+                    const auto&[ground, air] = frictionPool.has(id) ? frictionPool.get(id) : fallback;
+                    const float friction = box.isGrounded ? ground : air;
+                    const float accel    = box.isGrounded ? GROUND_ACCEL : AIR_ACCEL;
 
                     // Jump
                     if (box.isGrounded && input.jumpBufferFrames > 0) {
@@ -46,18 +45,11 @@ namespace ECS
                     if (glm::length(wishDir) > 0.f)
                         wishDir = glm::normalize(wishDir);
 
-                    vel.x += wishDir.x * ACCELERATION;
-                    vel.z += wishDir.z * ACCELERATION;
+                    vel.x += wishDir.x * accel;
+                    vel.z += wishDir.z * accel;
 
                     vel.x *= friction;
                     vel.z *= friction;
-
-                    glm::vec2 hVel{vel.x, vel.z};
-                    if (glm::length(hVel) > MAX_SPEED) {
-                        hVel = glm::normalize(hVel) * MAX_SPEED;
-                        vel.x = hVel.x;
-                        vel.z = hVel.y;
-                    }
                 });
             }
     };

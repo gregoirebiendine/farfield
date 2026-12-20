@@ -100,7 +100,8 @@ class World {
         bool isEntityAt(glm::ivec3 blockPos);
 
         // Updates
-        void update(float aspect);
+        void update();
+        void updateFrame(float aspect, float alpha);
         void render();
 };
 

@@ -13,7 +13,7 @@ namespace ECS
         float farPlane = 512.f;
         float yaw = 0.f;
         float pitch = 0.f;
-        glm::vec3 eyeOffset = {0.f, 1.75f, 0.0f};
+        glm::vec3 eyeOffset = {0.f, 1.62f, 0.0f};
     };
 }
 

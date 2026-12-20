@@ -42,7 +42,10 @@ namespace ECS
             [[nodiscard]] const glm::mat4& getProjectionMatrix() const { return this->projectionMatrix; }
             [[nodiscard]] const glm::vec3& getCameraPosition() const { return this->cameraPosition; }
 
-            void update(Handler &handler, [[maybe_unused]] float dt) override
+            // Empty because camera is updated elsewhere
+            void update([[maybe_unused]] Handler& handler, [[maybe_unused]] float dt) override {}
+
+            void updateLook(Handler& handler)
             {
                 double dx = 0;
                 double dy = 0;
@@ -61,11 +64,10 @@ namespace ECS
                     lastY = inputs.mouseY;
                 }
 
-                auto view = handler.query<Position, Rotation, Camera>();
+                auto view = handler.query<Rotation, Camera>();
 
-                view.forEach([&]([[maybe_unused]] EntityId id, [[maybe_unused]] const Position& pos, Rotation& rot, Camera& camera)
+                view.forEach([&]([[maybe_unused]] EntityId id, Rotation& rot, Camera& camera)
                 {
-                    // Compute yaw/pitch from mouse delta
                     camera.yaw += static_cast<float>(dx * camera.sensitivity);
                     camera.pitch += static_cast<float>(dy * camera.sensitivity);
 
@@ -77,10 +79,22 @@ namespace ECS
 
                     rot.y = camera.yaw;
                     rot.x = camera.pitch;
+                });
+            }
 
-                    // Store matrices data
-                    this->cameraPosition = pos + camera.eyeOffset;
-                    this->viewMatrix = glm::lookAt(this->cameraPosition, this->cameraPosition + getForwardVector(camera), {0,1,0});
+            void updateMatrices(Handler& handler, const float alpha)
+            {
+                auto view = handler.query<Position, Camera>();
+                auto& prevPool = handler.getPool<PreviousPosition>();
+
+                view.forEach([&](const EntityId id, const Position& pos, const Camera& camera)
+                {
+                    glm::vec3 renderPos = pos;
+                    if (prevPool.has(id))
+                        renderPos = glm::mix(prevPool.get(id), pos, alpha);
+
+                    this->cameraPosition = renderPos + camera.eyeOffset;
+                    this->viewMatrix = glm::lookAt(this->cameraPosition, this->cameraPosition + getForwardVector(camera), {0, 1, 0});
                     this->projectionMatrix = glm::perspective(glm::radians(camera.fov), this->aspect, camera.nearPlane, camera.farPlane);
                 });
             }

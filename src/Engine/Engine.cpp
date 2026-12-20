@@ -94,6 +94,10 @@ void Engine::loop()
             accumulator -= Viewport::dt;
         }
 
+        // CAMERA
+        const auto alpha = static_cast<float>(accumulator / Viewport::dt);
+        this->world->updateFrame(this->viewport.getAspectRatio(), alpha);
+
         // CLEAR INPUTS
         this->inputs.clear();
 
@@ -113,7 +117,7 @@ void Engine::loop()
 
 void Engine::update() const
 {
-    this->world->update(this->viewport.getAspectRatio());
+    this->world->update();
     this->playerController->update();
 }
 

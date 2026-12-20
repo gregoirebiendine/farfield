@@ -18,6 +18,7 @@
 #include "Components/PlayerInput.h"
 #include "Components/Friction.h"
 #include "ECS/EntityCreator.h"
+#include "Systems/SnapshotSystem.h"
 
 World::World(const Registries& _registries, const InputState& _inputs, const Settings& _settings) :
     registries(_registries),
@@ -31,10 +32,11 @@ World::World(const Registries& _registries, const InputState& _inputs, const Set
     this->entities.reserve(MAX_ENTITY);
 
     // Create entities (player and zombie)
-    this->player = ECS::Creator::createPlayer(this->ecs, *this);
-    // this->entities.emplace_back(ECS::Creator::createZombie(this->ecs, *this));
+    this->player = ECS::Creator::createPlayer(this->ecs, this->getRegistries());
+    // this->entities.emplace_back(ECS::Creator::createZombie(this->ecs, this->getRegistries()));
 
     // Register ECS systems
+    this->scheduler.registerSystem<ECS::SnapshotSystem>();
     this->scheduler.registerSystem<ECS::PlayerInputSystem>(this->inputs);
     this->scheduler.registerSystem<ECS::CameraSystem>(this->inputs);
     this->scheduler.registerSystem<ECS::GravitySystem>();
@@ -133,7 +135,7 @@ bool World::isEntityAt(const glm::ivec3 blockPos)
 
     view.forEach([&]([[maybe_unused]] ECS::EntityId id, const ECS::Position& pos, const ECS::CollisionBox& box) {
         const float yaw = rotPool.has(id) ? rotPool.get(id).y : 0.0f;
-        const glm::vec3 halfExt = ECS::computeRotatedHalfExtents(box.halfExtents, yaw);
+        const glm::vec3 halfExt = box.halfExtents;
         const ECS::AABB aabb = ECS::computeAABB(pos, halfExt);
 
         if (blockMin.x < aabb.max.x && blockMax.x > aabb.min.x &&
@@ -150,31 +152,13 @@ bool World::isEntityAt(const glm::ivec3 blockPos)
 
 // ------------- World lifecycle -------------
 
-void World::update(const float aspect)
+void World::update()
 {
-    // Get systems
-    auto& cameraSystem = this->scheduler.getSystem<ECS::CameraSystem>();
-    // auto& renderSystem = this->scheduler.getSystem<ECS::RenderSystem>();
-
-    // Update window aspect inside camera system
-    cameraSystem.setAspect(aspect);
-
     // Update ECS
     if (this->isSimulationReady)
         this->scheduler.update(this->ecs, Viewport::dt);
     else
         this->isSimulationReady = this->isAreaReady(SPAWN_CENTER, SPAWN_RADIUS);
-
-    // Get ViewMatrix and ProjectionMatrix
-    const auto& v = cameraSystem.getViewMatrix();
-    const auto& p = cameraSystem.getProjectionMatrix();
-
-    // Update shaders matrices
-    // renderSystem.setProjectionMatrix(p);
-    // renderSystem.setViewMatrix(v);
-    this->shader.setProjectionMatrix(p);
-    this->shader.setViewMatrix(v);
-    this->frustum.update(p * v);
 
     const auto& playerPos = this->ecs.getComponent<ECS::Position>(this->player);
     const ChunkPos center = ChunkPos::fromWorld(playerPos);
@@ -191,6 +175,28 @@ void World::update(const float aspect)
     // auto& debugAABB = this->scheduler.getSystem<ECS::DebugAABBSystem>();
     // debugAABB.setProjectionMatrix(p);
     // debugAABB.setViewMatrix(v);
+}
+
+void World::updateFrame(const float aspect, const float alpha)
+{
+    if (!this->isSimulationReady)
+        return;
+
+    auto& cameraSystem = this->scheduler.getSystem<ECS::CameraSystem>();
+    // auto& renderSystem = this->scheduler.getSystem<ECS::RenderSystem>();
+
+    cameraSystem.setAspect(aspect);
+    cameraSystem.updateLook(this->ecs);
+    cameraSystem.updateMatrices(this->ecs, alpha);
+
+    const auto& v = cameraSystem.getViewMatrix();
+    const auto& p = cameraSystem.getProjectionMatrix();
+
+    // renderSystem.setProjectionMatrix(p);
+    // renderSystem.setViewMatrix(v);
+    this->shader.setProjectionMatrix(p);
+    this->shader.setViewMatrix(v);
+    this->frustum.update(p * v);
 }
 
 void World::render()
