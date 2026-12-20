@@ -1,6 +1,8 @@
 #ifndef FARFIELD_PLAYERMOVEMENTSYSTEM_H
 #define FARFIELD_PLAYERMOVEMENTSYSTEM_H
 
+#include <cmath>
+
 #include "ECS/ISystem.h"
 #include "CameraSystem.h"
 #include "Components/Movements.h"
@@ -13,26 +15,23 @@ namespace ECS
 {
     class PlayerMovementSystem : public ISystem
     {
-        // Blocks per ticks.
-        static constexpr float GROUND_ACCEL = 0.0161f;
-        static constexpr float AIR_ACCEL = 0.0024f;
-        static constexpr float JUMP_FORCE = 0.15f;
+        // Blocks per second.
+        static constexpr float WALK_SPEED = 4.317f;
+        static constexpr float JUMP_SPEED = 9.0f;
 
         public:
-            void update(Handler &handler, [[maybe_unused]] float deltaTime) override
+            void update(Handler &handler, const float deltaTime) override
             {
                 auto view = handler.query<PlayerInput, Camera, Velocity, CollisionBox>();
                 auto& frictionPool = handler.getPool<Friction>();
 
                 view.forEach([&]([[maybe_unused]] const EntityId id, PlayerInput& input, const Camera& camera, Velocity& vel, const CollisionBox& box) {
                     constexpr Friction fallback{};
-                    const auto&[ground, air] = frictionPool.has(id) ? frictionPool.get(id) : fallback;
-                    const float friction = box.isGrounded ? ground : air;
-                    const float accel    = box.isGrounded ? GROUND_ACCEL : AIR_ACCEL;
+                    const auto&[tauGround, tauAir] = frictionPool.has(id) ? frictionPool.get(id) : fallback;
 
                     // Jump
                     if (box.isGrounded && input.jumpBufferFrames > 0) {
-                        vel.y = JUMP_FORCE;
+                        vel.y = JUMP_SPEED;
                         input.jumpBufferFrames = 0;
                     }
 
@@ -45,11 +44,14 @@ namespace ECS
                     if (glm::length(wishDir) > 0.f)
                         wishDir = glm::normalize(wishDir);
 
-                    vel.x += wishDir.x * accel;
-                    vel.z += wishDir.z * accel;
+                    const float tau = box.isGrounded ? tauGround : tauAir;
+                    const float k = 1.f - std::exp(-deltaTime / tau);
 
-                    vel.x *= friction;
-                    vel.z *= friction;
+                    const glm::vec2 target = glm::vec2{wishDir.x, wishDir.z} * WALK_SPEED;
+                    glm::vec2 hVel{vel.x, vel.z};
+                    hVel += (target - hVel) * k;
+                    vel.x = hVel.x;
+                    vel.z = hVel.y;
                 });
             }
     };

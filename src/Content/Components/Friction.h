@@ -3,8 +3,8 @@
 
 namespace ECS {
     struct Friction {
-        float ground = 0.8173f;
-        float air = 0.9691f;
+        float tauGround = 0.083f; // unit/s
+        float tauAir = 0.53f;     // unit/s
     };
 }
 

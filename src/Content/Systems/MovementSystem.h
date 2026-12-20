@@ -10,7 +10,7 @@ namespace ECS
     class MovementSystem : public ISystem
     {
         public:
-            void update(Handler& handler, [[maybe_unused]] float dt) override
+            void update(Handler& handler, const float dt) override
             {
                 auto view = handler.query<Position, Velocity>();
                 const auto& boxPool = handler.getPool<CollisionBox>();
@@ -20,7 +20,7 @@ namespace ECS
                     if (boxPool.has(id))
                         return;
 
-                    pos += static_cast<const glm::vec3&>(vel);
+                    pos += vel * dt;
                 });
             }
     };

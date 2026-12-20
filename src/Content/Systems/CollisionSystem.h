@@ -130,7 +130,7 @@ namespace ECS
                 return collided;
             }
 
-            void update(Handler& handler, [[maybe_unused]] float dt) override
+            void update(Handler& handler, const float dt) override
             {
                 auto view = handler.query<Position, Velocity, CollisionBox>();
 
@@ -141,13 +141,13 @@ namespace ECS
                     const bool wasGoingDown = vel.y < 0.0f;
                     const float preY = pos.y;
 
-                    pos.y += vel.y;
+                    pos.y += vel.y * dt;
                     const bool hitY = resolveAxis(pos, vel, halfExt, 1, preY);
 
-                    pos.x += vel.x;
+                    pos.x += vel.x * dt;
                     resolveAxis(pos, vel, halfExt, 0);
 
-                    pos.z += vel.z;
+                    pos.z += vel.z * dt;
                     resolveAxis(pos, vel, halfExt, 2);
 
                     box.isGrounded = wasGoingDown && hitY;

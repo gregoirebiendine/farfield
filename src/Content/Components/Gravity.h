@@ -3,10 +3,10 @@
 
 namespace ECS {
     struct Gravity {
-        float strength = 0.00884f;
-        float drag = 0.99328f;
+        float strength = 31.8f; // blocks/s²
+        float drag = 0.6676f;   // unit/s
 
-        float terminalVelocity = -1.5f; // Not needed as drag will limit gravity to ~ -1.3
+        float terminalVelocity = -90.0f; // blocks/s - for safety only
     };
 }
 
