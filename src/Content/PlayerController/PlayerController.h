@@ -20,6 +20,9 @@ class PlayerController
     ECS::CameraSystem& cameraSystem;
     ECS::Hotbar& hotbarComponent;
 
+    // DEBUG - Wireframe state
+    bool showWireframe = false;
+
     void placeBlock(const glm::vec3& forward) const;
 
     public:

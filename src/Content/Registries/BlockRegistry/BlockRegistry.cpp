@@ -102,9 +102,7 @@ bool BlockRegistry::isEqual(const BlockId id, const std::string& name) const
 
 bool BlockRegistry::isAir(const BlockId id) const
 {
-    if (id >= this->blocks.size())
-        throw std::out_of_range("[BlockRegistry::isAir] Out of range BlockID : " + std::to_string(id));
-    return this->blocks[id].getFullName() == "core:air";
+    return id == 0;
 }
 
 bool BlockRegistry::isAir(const Material& mat) const

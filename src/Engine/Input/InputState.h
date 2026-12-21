@@ -18,7 +18,11 @@ namespace Inputs
         Q = GLFW_KEY_Q,
         E = GLFW_KEY_E,
         P = GLFW_KEY_P,
+        F1 = GLFW_KEY_F1,
+        F2 = GLFW_KEY_F2,
         F3 = GLFW_KEY_F3,
+        F4 = GLFW_KEY_F4,
+        F5 = GLFW_KEY_F5,
         F11 = GLFW_KEY_F11
     };
 

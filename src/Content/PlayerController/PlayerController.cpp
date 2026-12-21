@@ -74,6 +74,12 @@ void PlayerController::handleInputs(const InputState& inputs, Viewport& viewport
     // Toggle fullscreen (F11)
     if (inputs.isKeyPressed(Inputs::Keys::F11))
         viewport.toggleFullscreen();
+
+    // Wireframe view (F2 - Debug)
+    if (inputs.isKeyPressed(Inputs::Keys::F2)) {
+        this->showWireframe = !this->showWireframe;
+        glPolygonMode(GL_FRONT_AND_BACK, this->showWireframe ? GL_LINE : GL_FILL);
+    }
 }
 
 void PlayerController::placeBlock(const glm::vec3& forward) const

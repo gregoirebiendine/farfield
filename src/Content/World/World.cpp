@@ -338,6 +338,20 @@ void World::fillMeshQueue()
         }
 
         Chunk& c = wit->second;
+
+        // Treeshake uniform air chunks
+        if (c.data.uniform && this->registries.blockRegistry.isAir(c.data.id.getBlockId())) {
+            c.state = ChunkState::READY;
+            this->meshes.erase(*it);
+            it = this->meshCandidates.erase(it);
+            continue;
+        }
+
+        if (c.readyNeighbours < 6) {
+            ++it;
+            continue;
+        }
+
         auto view = std::make_unique<Padded>();
         extractPadded(this->chunks, *it, *view);
 
