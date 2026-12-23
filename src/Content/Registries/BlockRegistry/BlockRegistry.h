@@ -1,6 +1,7 @@
 #ifndef FARFIELD_BLOCKREGISTRY_H
 #define FARFIELD_BLOCKREGISTRY_H
 
+#include <array>
 #include <fstream>
 #include <memory>
 #include <vector>
@@ -32,35 +33,41 @@ NLOHMANN_JSON_SERIALIZE_ENUM(RotationType, {
 
 struct BlockMeta
 {
-    std::string registerNamespace; // "core", "mod_name", etc
-    std::string blockName; // "air", "dirt", "cobble", etc
+    std::string registerNamespace; // "core" or "mod_name"
+    std::string blockName; // "air", "dirt", "cobble", ...
     bool transparent;
     float hardness;
     RotationType rotation;
     BlockFaces blockFaces;
+    std::array<TextureId, 6> faceTextureIds{};
 
     [[nodiscard]] std::string getFullName() const
     {
-        return registerNamespace + ":" + blockName;
+        return this->registerNamespace + ":" + this->blockName;
     }
 
     [[nodiscard]] std::string getNamespace() const
     {
-        return registerNamespace;
+        return this->registerNamespace;
     }
 
     [[nodiscard]] std::string getName() const
     {
-        return blockName;
+        return this->blockName;
     }
 
     [[nodiscard]] std::string getFaceTexture(const MaterialFace& face) const
     {
-        const auto it = blockFaces.find(face);
+        const auto it = this->blockFaces.find(face);
 
-        if (it == blockFaces.end())
+        if (it == this->blockFaces.end())
             return TextureRegistry::MISSING;
         return it->second;
+    }
+
+    [[nodiscard]] TextureId getFaceTextureId(const MaterialFace face) const
+    {
+        return this->faceTextureIds[face];
     }
 };
 
@@ -76,6 +83,7 @@ class BlockRegistry
 
         BlockId registerBlock(const BlockMeta& meta);
         void registerBlocksFromFile(const std::string& registerNamespace);
+        void resolveTextures(const TextureRegistry& textureRegistry);
 
         const BlockMeta& get(BlockId id) const;
         BlockId getByName(const std::string& name) const;

@@ -7,7 +7,7 @@ class Settings
 {
     // FPS
     double targetFrameRate{60.0};
-    double targetFrameTime{1/targetFrameRate};
+    double targetFrameTime{1 / targetFrameRate};
     bool vsync{true};
 
     // Camera settings

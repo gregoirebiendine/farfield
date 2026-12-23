@@ -17,6 +17,9 @@ Engine::Engine() :
         this->frameTimer = CreateWaitableTimerW(nullptr, TRUE, nullptr);
     #endif
 
+    // Resolve block face TextureIds once after loading blocks and textures
+    this->blockRegistry.resolveTextures(this->textureRegistry);
+
     // Free loaded textures from memory
     this->textureRegistry.freeData();
 
@@ -65,12 +68,12 @@ void Engine::preciseWait(const double seconds) const
 
 void Engine::loop()
 {
-    const auto targetFrameTime = this->settings.getFpsFrameTime();
     auto previousTime = Clock::now();
     double accumulator = 0.0;
 
     while (!this->viewport.shouldClose())
     {
+        const auto targetFrameTime = this->settings.getFpsFrameTime();
         auto frameStart = Clock::now();
         double frameTime = std::chrono::duration_cast<Duration>(frameStart - previousTime).count();
 
@@ -127,10 +130,21 @@ void Engine::render() const
     glClearColor(0.509f, 0.784f, 0.898f, 1.0f); // Skybox color
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
+    // DEBUG - Wireframe
+    const auto showWireframe = this->playerController->isWireframed();
+    if (showWireframe)
+        glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
+    //
+
     // Render World
     this->textureRegistry.bind();
     this->textureRegistry.bindSlots();
     this->world->render();
+
+    // DEBUG - Wireframe
+    if (showWireframe)
+        glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
+    //
 
     // Render Player
     this->playerController->render();

@@ -50,8 +50,8 @@ void PlayerController::handleInputs(const InputState& inputs, Viewport& viewport
     // Middle Mouse Button (Get targeted block in inventory)
     if (inputs.isMouseButtonPressed(Inputs::Mouse::MIDDLE) && this->lastRaycast.hasHitBlock()) {
         // const Material mat = this->world.getBlock(this->lastRaycast.pos.x, this->lastRaycast.pos.y, this->lastRaycast.pos.z);
-        // this->hotbarComponent.items[this->selectedSlot].item = mat;
-        // this->hotbarComponent.items[this->selectedSlot].stackSize = 1;
+        // this->hotbarComponent.items[this->hotbarComponent.selectedSlot].itemId = mat.;
+        // this->hotbarComponent.items[this->hotbarComponent.selectedSlot].stackSize = 1;
     }
 
     // Scroll
@@ -67,13 +67,24 @@ void PlayerController::handleInputs(const InputState& inputs, Viewport& viewport
         this->cameraSystem.setMouseCaptured(!isCaptured);
     }
 
-    // Toggle debug screen (F3)
+    // Toggle coords screen (F3)
     if (inputs.isKeyPressed(Inputs::Keys::F3))
         this->getGUI().toggleDebugPanel();
 
     // Toggle fullscreen (F11)
     if (inputs.isKeyPressed(Inputs::Keys::F11))
         viewport.toggleFullscreen();
+
+    // Wireframe view (F1 - Debug)
+    if (inputs.isKeyPressed(Inputs::Keys::F1)) {
+        this->showWireframe = !this->showWireframe;
+    }
+
+    // Unlock FPS (F2 - Debug)
+    if (inputs.isKeyPressed(Inputs::Keys::F2)) {
+        viewport.useVSync(false);
+        viewport.getSettings().setFpsTarget(9999.0);
+    }
 }
 
 void PlayerController::placeBlock(const glm::vec3& forward) const
@@ -84,7 +95,7 @@ void PlayerController::placeBlock(const glm::vec3& forward) const
     // if (amount == 0)
     //     return;
 
-    const auto& blockId = this->world.getRegistries().get<BlockRegistry>().getByName("core:grass");
+    const auto& blockId = this->world.getRegistries().get<BlockRegistry>().getByName("core:dirt");
     const auto& selectedBlockMeta = this->world.getRegistries().get<BlockRegistry>().get(blockId);
     BlockRotation rotation = 0;
 

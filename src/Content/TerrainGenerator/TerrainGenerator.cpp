@@ -21,17 +21,38 @@ ChunkData TerrainGenerator::generate(const ChunkPos &cp) const
 {
     const HeightMap heightMap = computeHeightMap(cp.x, cp.z);
     const auto y0 = cp.y * CS;
-    ChunkData chunkData = this->generateTerrain(cp);
+    // ChunkData chunkData = this->generateTerrain(cp);
+    ChunkData chunkData = this->generateFlatWorld(cp);
 
-    if (y0 <= heightMap.max + Constants::Generation::TREE_MAX_H && y0 + CS - 1 >= heightMap.min)
-        this->generateDecoration(cp, chunkData);
+    // if (y0 <= heightMap.max + Constants::Generation::TREE_MAX_H && y0 + CS - 1 >= heightMap.min)
+    //     this->generateDecoration(cp, chunkData);
 
     chunkData.compact();
     return chunkData;
 }
 
+ChunkData TerrainGenerator::generateFlatWorld(const ChunkPos &cp) const
+{
+    // Flat world : grass at Y=64
+    constexpr int FLAT_Y = 64;
+
+    ChunkData chunk;
+    chunk.uniform = false;
+    chunk.blocks.assign(Constants::Chunk::VOLUME, this->air);
+
+    // chunk Y=3
+    if (cp.y == FLAT_Y >> 4) {
+        for (int z = 0; z < CS; ++z)
+            for (int x = 0; x < CS; ++x)
+                chunk.set(x, FLAT_Y & 15, z, this->grass);
+    }
+    return chunk;
+}
+
 ChunkData TerrainGenerator::generateTerrain(const ChunkPos& cp) const
 {
+    constexpr auto DT = Constants::Generation::DIRT_LAYER_THICKNESS;
+    const int y0 = cp.y * CS;
     ChunkData chunk;
 
     // Chunk is under Y=0
@@ -39,9 +60,7 @@ ChunkData TerrainGenerator::generateTerrain(const ChunkPos& cp) const
         return chunk;
     }
 
-    constexpr auto DT = Constants::Generation::DIRT_LAYER_THICKNESS;
     const auto heightMap = this->computeHeightMap(cp.x, cp.z);
-    const auto y0 = cp.y * CS;
 
     // Chunk is fully in the air (= above heightmap)
     if (y0 > heightMap.max) {
@@ -56,7 +75,6 @@ ChunkData TerrainGenerator::generateTerrain(const ChunkPos& cp) const
 
     chunk.uniform = false;
     chunk.blocks.assign(Constants::Chunk::VOLUME, this->air);
-
     for (auto ly = 0; ly < CS; ly++) {
         for (auto lz = 0; lz < CS; lz++) {
             for (auto lx = 0; lx < CS; lx++) {

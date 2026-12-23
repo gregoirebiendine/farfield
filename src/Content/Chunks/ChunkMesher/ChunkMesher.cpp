@@ -1,5 +1,11 @@
 #include "ChunkMesher.h"
 
+struct FaceAxes {
+    int uAxis;
+    int vAxis;
+    int sliceAxis;
+};
+
 inline constexpr int DIR[6][3] = {
     { 0,  0, -1}, // NORTH (-Z)
     { 0,  0,  1}, // SOUTH (+Z)
@@ -18,40 +24,117 @@ inline constexpr uint8_t FACE_CORNERS[6][4][5] = {
     {{0,0,0, 1,1}, {1,0,0, 0,1}, {1,0,1, 0,0}, {0,0,1, 1,0}}  // DOWN  (-Y)
 };
 
-void ChunkMesher::buildMesh(Padded& chunkData, const BlockRegistry& blockRegistry, const TextureRegistry& textureRegistry, MeshData& out)
+inline constexpr FaceAxes FACE_AXES[6] = {
+    {0, 1, 2}, // NORTH (-Z): u=X, v=Y, slice=Z
+    {0, 1, 2}, // SOUTH (+Z): u=X, v=Y, slice=Z
+    {2, 1, 0}, // WEST  (-X): u=Z, v=Y, slice=X
+    {2, 1, 0}, // EAST  (+X): u=Z, v=Y, slice=X
+    {0, 2, 1}, // UP    (+Y): u=X, v=Z, slice=Y
+    {0, 2, 1}, // DOWN  (-Y): u=X, v=Z, slice=Y
+};
+
+inline std::array<int, 3> toLocalCoords(const int face, const int u, const int v, const int slice)
+{
+    const auto&[uAxis, vAxis, sliceAxis] = FACE_AXES[face];
+    std::array<int, 3> pos{};
+
+    pos[uAxis] = u;
+    pos[vAxis] = v;
+    pos[sliceAxis] = slice;
+    return pos;
+}
+
+void ChunkMesher::buildMesh(Padded& chunkData, const BlockRegistry& blockRegistry, MeshData& out)
 {
     out.clear();
 
-    for (auto ly = 0; ly < Padded::CS; ly++) {
-        for (auto lz = 0; lz < Padded::CS; lz++) {
-            for (auto lx = 0; lx < Padded::CS; lx++) {
-                const Material& mat = chunkData.at(lx, ly, lz);
+    for (int face = 0; face < 6; ++face) {
+        for (int slice = 0; slice < 16 ; ++slice) {
+            FaceKey mask[16][16];
 
-                // Skip AIR
-                if (blockRegistry.isAir(mat))
-                    continue;
+            for (int u = 0; u < 16; ++u) {
+                for (int v = 0; v < 16; ++v) {
+                    const auto [lx, ly, lz] = toLocalCoords(face, u, v, slice);
+                    const Material& mat = chunkData.at(lx, ly, lz);
+                    const BlockId id = mat.getBlockId();
 
-                const BlockId id = mat.getBlockId();
-                const BlockRotation rotation = mat.getRotation();
-                const BlockMeta& meta = blockRegistry.get(id);
-                const bool transparent = meta.transparent;
+                    // Skip AIR
+                    if (blockRegistry.isAir(id))
+                        continue;
 
-                for (int face = 0; face < 6; ++face) {
+                    const BlockRotation rotation = mat.getRotation();
+                    const BlockMeta& meta = blockRegistry.get(id);
+                    const bool transparent = meta.transparent;
                     const BlockId nextBlockId = chunkData.at(lx + DIR[face][0], ly + DIR[face][1], lz + DIR[face][2]).getBlockId();
 
                     // Different culling for transparent blocks vs opaque
                     if ((transparent && (nextBlockId == id || blockRegistry.isOpaque(nextBlockId))) || (!transparent && blockRegistry.isOpaque(nextBlockId)))
                         continue;
 
-                    std::array<int, 4> ao{3, 3, 3, 3};
+                    std::array<uint8_t, 4> ao{3, 3, 3, 3};
                     if (!transparent) {
                         for (int c = 0; c < 4; ++c)
-                            ao[c] = ChunkMesher::computeAO(chunkData, blockRegistry, lx, ly, lz, face, c);
+                            ao[c] = computeAO(chunkData, blockRegistry, lx, ly, lz, face, c);
                     }
 
                     const auto materialFace = static_cast<MaterialFace>(face);
-                    const TextureId texId = textureRegistry.getByName(ChunkMesher::getTextureName(meta, materialFace, rotation));
-                    ChunkMesher::emitQuad(out, lx, ly, lz, face, rotation, texId, ao);
+                    const TextureId texId = getTextureId(meta, materialFace, rotation);
+
+                    mask[u][v] = {
+                        .visible = true,
+                        .texId = texId,
+                        .rotation = rotation,
+                        .transparent = transparent,
+                        .ao = ao,
+                    };
+                }
+            }
+
+            // GLOUTON ALGO | TODO : do a function
+            for (int u = 0; u < 16; ++u) {
+                for (int v = 0; v < 16; ++v) {
+                    if (!mask[u][v].visible)
+                        continue;
+
+                    const auto key = mask[u][v];
+                    int w = 1;
+                    int h = 1;
+
+                    // Extend greedy box horizontally
+                    while (u + w < 16) {
+                        if (!mask[u + w][v].visible || mask[u + w][v] != key)
+                            break;
+                        w = w + 1;
+                    }
+
+                    // Extend greedy box vertically
+                    while (v + h < 16) {
+                        bool canExtend = true;
+                        for (int x = u; x < u + w; ++x) {
+                            if (!mask[x][v + h].visible || mask[x][v + h] != key) {
+                                canExtend = false;
+                                break;
+                            }
+                        }
+                        if (!canExtend)
+                            break;
+                        h++;
+                    }
+
+                    const auto& axes = FACE_AXES[face];
+                    int size[3]{1, 1, 1};
+                    size[axes.uAxis] = w;
+                    size[axes.vAxis] = h;
+                    const auto [qx, qy, qz] = toLocalCoords(face, u, v, slice);
+
+                    emitQuad(out, qx, qy, qz, size[0], size[1], size[2], face, key.rotation, key.texId, key.ao);
+
+                    // Reset the mask after emitting quads
+                    for (int k = u; k < u + w; ++k) {
+                        for (int l = v; l < v + h; ++l) {
+                            mask[k][l].visible = false;
+                        }
+                    }
                 }
             }
         }
@@ -87,35 +170,40 @@ int ChunkMesher::computeAO(const Padded &p, const BlockRegistry &blockRegistry, 
     return 3 - (static_cast<int>(s1) + static_cast<int>(s2) + static_cast<int>(dg));
 }
 
-void ChunkMesher::emitQuad(MeshData &out, const int x, const int y, const int z, const int face, BlockRotation rotation, TextureId texId, const std::array<int, 4> &ao)
+void ChunkMesher::emitQuad(MeshData &out, const int x, const int y, const int z, const int sx, const int sy, const int sz, const int face, BlockRotation rotation, TextureId texId, const std::array<uint8_t, 4> &ao)
 {
     // Return diagonal to remove the V artifact
     const bool flip = (ao[0] + ao[2]) < (ao[1] + ao[3]);
     const std::array<int, 6> order = flip ? std::array{1, 2, 3, 1, 3, 0} : std::array{0, 1, 2, 0, 2, 3};
 
+    const auto& axes = FACE_AXES[face];
+    const int size[3] = {sx, sy, sz};
+    const int su = size[axes.uAxis];
+    const int sv = size[axes.vAxis];
+
     for (const int c : order) {
         const auto& v = FACE_CORNERS[face][c];
         out.emplace_back(
-            static_cast<uint8_t>(x + v[0]),
-            static_cast<uint8_t>(y + v[1]),
-            static_cast<uint8_t>(z + v[2]),
+            static_cast<uint8_t>(x + v[0] * sx),
+            static_cast<uint8_t>(y + v[1] * sy),
+            static_cast<uint8_t>(z + v[2] * sz),
             static_cast<uint8_t>(face),
             rotation,
-            v[3],
-            v[4],
+            static_cast<uint8_t>(v[3] * su),
+            static_cast<uint8_t>(v[4] * sv),
             texId,
-            static_cast<uint8_t>(ao[c])
+            ao[c]
         );
     }
 }
 
-std::string ChunkMesher::getTextureName(const BlockMeta &meta, const MaterialFace face, const BlockRotation rot)
+TextureId ChunkMesher::getTextureId(const BlockMeta &meta, const MaterialFace face, const BlockRotation rot)
 {
     if (meta.rotation == RotationType::NONE)
-        return meta.getFaceTexture(face);
+        return meta.getFaceTextureId(face);
     if (meta.rotation == RotationType::HORIZONTAL)
-        return meta.getFaceTexture(ChunkMesher::remapHorizontal(face, rot));
-    return meta.getFaceTexture(ChunkMesher::remapAxis(face, rot));
+        return meta.getFaceTextureId(remapHorizontal(face, rot));
+    return meta.getFaceTextureId(remapAxis(face, rot));
 }
 
 MaterialFace ChunkMesher::remapHorizontal(const MaterialFace face, const BlockRotation rot)

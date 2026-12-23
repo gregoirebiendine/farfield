@@ -153,7 +153,6 @@ class ChunkWorkerPool
 {
     const TerrainGenerator& terrainGenerator;
     const BlockRegistry& blockRegistry;
-    const TextureRegistry& textureRegistry;
 
     WorkQueue& workQueue;
     ResultQueue<GenResult>& genResults;
@@ -168,8 +167,7 @@ class ChunkWorkerPool
             ResultQueue<GenResult>& genResults,
             ResultQueue<MeshResult>& meshResults,
             const TerrainGenerator& generator,
-            const BlockRegistry& blockRegistry,
-            const TextureRegistry& textureRegistry
+            const BlockRegistry& blockRegistry
         );
         ~ChunkWorkerPool();
 

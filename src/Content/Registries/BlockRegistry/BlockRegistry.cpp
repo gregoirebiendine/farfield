@@ -79,6 +79,16 @@ void BlockRegistry::registerBlocksFromFile(const std::string& registerNamespace)
     file.close();
 }
 
+void BlockRegistry::resolveTextures(const TextureRegistry& textureRegistry)
+{
+    for (auto& block : this->blocks) {
+        for (int f = 0; f < 6; ++f) {
+            const auto face = static_cast<MaterialFace>(f);
+            block.faceTextureIds[f] = textureRegistry.getByName(block.getFaceTexture(face));
+        }
+    }
+}
+
 const BlockMeta& BlockRegistry::get(const BlockId id) const
 {
     if (id >= this->blocks.size())
@@ -102,9 +112,7 @@ bool BlockRegistry::isEqual(const BlockId id, const std::string& name) const
 
 bool BlockRegistry::isAir(const BlockId id) const
 {
-    if (id >= this->blocks.size())
-        throw std::out_of_range("[BlockRegistry::isAir] Out of range BlockID : " + std::to_string(id));
-    return this->blocks[id].getFullName() == "core:air";
+    return id == 0;
 }
 
 bool BlockRegistry::isAir(const Material& mat) const

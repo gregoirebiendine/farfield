@@ -17,7 +17,7 @@ void ChunkWorkerPool::loop() const
             case WorkQueue::MESH: {
                 auto mesh = std::make_unique<MeshData>();
                 mesh->reserve(2048);
-                ChunkMesher::buildMesh(*m.padded, this->blockRegistry, this->textureRegistry, *mesh);
+                ChunkMesher::buildMesh(*m.padded, this->blockRegistry, *mesh);
                 this->meshResults.push({m.pos, m.version, std::move(mesh)});
                 break;
             }
@@ -30,12 +30,10 @@ ChunkWorkerPool::ChunkWorkerPool(
     ResultQueue<GenResult>& genResults,
     ResultQueue<MeshResult>& meshResults,
     const TerrainGenerator& generator,
-    const BlockRegistry& blockRegistry,
-    const TextureRegistry& textureRegistry
+    const BlockRegistry& blockRegistry
 ) :
     terrainGenerator(generator),
     blockRegistry(blockRegistry),
-    textureRegistry(textureRegistry),
     workQueue(workQueue),
     genResults(genResults),
     meshResults(meshResults)

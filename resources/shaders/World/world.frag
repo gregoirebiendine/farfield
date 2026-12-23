@@ -27,9 +27,10 @@ vec2 rotateUV(vec2 uv, uint rotation) {
 
 void main()
 {
-    // Rotate UVs 180° (flip both axes)
-    vec2 localUvs = vec2(1.0) - currentUvs;
+    // Map UVs from 0..X to 0..1 (greedy meshing) then
+    vec2 localUvs = vec2(1.0) - fract(currentUvs);
 
+    // Rotate UVs 180° (flip both axes)
     // HORIZONTAL rotation (0-3): rotate UV on UP/DOWN faces
     if (currentNormal.y != 0.0 && currentRotation < 4u)
         localUvs = rotateUV(localUvs, currentRotation);
