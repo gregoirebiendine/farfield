@@ -12,7 +12,7 @@ bool Settings::isUsingVSync() const
 
 void Settings::setFpsTarget(const double target)
 {
-    if (target == 0)
+    if (target <= 0)
         return;
 
     this->targetFrameRate = target;

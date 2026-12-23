@@ -22,14 +22,14 @@ class ChunkMesher
     static int computeAO(const Padded& p, const BlockRegistry& blockRegistry, int x, int y, int z, int face, int corner);
     static void emitQuad(MeshData& out, int x, int y, int z, int sx, int sy, int sz, int face, BlockRotation rotation, TextureId texId, const std::array<uint8_t, 4>& ao);
 
-    static std::string getTextureName(const BlockMeta& meta, MaterialFace face, BlockRotation rot);
+    static TextureId getTextureId(const BlockMeta& meta, MaterialFace face, BlockRotation rot);
     static MaterialFace remapHorizontal(MaterialFace face, BlockRotation rot);
     static MaterialFace remapAxis(MaterialFace face, BlockRotation rot);
 
     public:
         ChunkMesher() = default;
 
-        static void buildMesh(Padded& chunkData, const BlockRegistry& blockRegistry, const TextureRegistry& textureRegistry, MeshData& out);
+        static void buildMesh(Padded& chunkData, const BlockRegistry& blockRegistry, MeshData& out);
 };
 
 #endif

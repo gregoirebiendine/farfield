@@ -17,6 +17,9 @@ Engine::Engine() :
         this->frameTimer = CreateWaitableTimerW(nullptr, TRUE, nullptr);
     #endif
 
+    // Resolve block face TextureIds once after loading blocks and textures
+    this->blockRegistry.resolveTextures(this->textureRegistry);
+
     // Free loaded textures from memory
     this->textureRegistry.freeData();
 
@@ -65,12 +68,12 @@ void Engine::preciseWait(const double seconds) const
 
 void Engine::loop()
 {
-    const auto targetFrameTime = this->settings.getFpsFrameTime();
     auto previousTime = Clock::now();
     double accumulator = 0.0;
 
     while (!this->viewport.shouldClose())
     {
+        const auto targetFrameTime = this->settings.getFpsFrameTime();
         auto frameStart = Clock::now();
         double frameTime = std::chrono::duration_cast<Duration>(frameStart - previousTime).count();
 

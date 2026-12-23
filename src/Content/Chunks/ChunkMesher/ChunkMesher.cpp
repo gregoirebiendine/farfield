@@ -44,7 +44,7 @@ inline std::array<int, 3> toLocalCoords(const int face, const int u, const int v
     return pos;
 }
 
-void ChunkMesher::buildMesh(Padded& chunkData, const BlockRegistry& blockRegistry, const TextureRegistry& textureRegistry, MeshData& out)
+void ChunkMesher::buildMesh(Padded& chunkData, const BlockRegistry& blockRegistry, MeshData& out)
 {
     out.clear();
 
@@ -78,7 +78,7 @@ void ChunkMesher::buildMesh(Padded& chunkData, const BlockRegistry& blockRegistr
                     }
 
                     const auto materialFace = static_cast<MaterialFace>(face);
-                    const TextureId texId = textureRegistry.getByName(getTextureName(meta, materialFace, rotation));
+                    const TextureId texId = getTextureId(meta, materialFace, rotation);
 
                     mask[u][v] = {
                         .visible = true,
@@ -197,13 +197,13 @@ void ChunkMesher::emitQuad(MeshData &out, const int x, const int y, const int z,
     }
 }
 
-std::string ChunkMesher::getTextureName(const BlockMeta &meta, const MaterialFace face, const BlockRotation rot)
+TextureId ChunkMesher::getTextureId(const BlockMeta &meta, const MaterialFace face, const BlockRotation rot)
 {
     if (meta.rotation == RotationType::NONE)
-        return meta.getFaceTexture(face);
+        return meta.getFaceTextureId(face);
     if (meta.rotation == RotationType::HORIZONTAL)
-        return meta.getFaceTexture(remapHorizontal(face, rot));
-    return meta.getFaceTexture(remapAxis(face, rot));
+        return meta.getFaceTextureId(remapHorizontal(face, rot));
+    return meta.getFaceTextureId(remapAxis(face, rot));
 }
 
 MaterialFace ChunkMesher::remapHorizontal(const MaterialFace face, const BlockRotation rot)

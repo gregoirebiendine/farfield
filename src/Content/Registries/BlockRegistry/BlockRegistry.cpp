@@ -79,6 +79,16 @@ void BlockRegistry::registerBlocksFromFile(const std::string& registerNamespace)
     file.close();
 }
 
+void BlockRegistry::resolveTextures(const TextureRegistry& textureRegistry)
+{
+    for (auto& block : this->blocks) {
+        for (int f = 0; f < 6; ++f) {
+            const auto face = static_cast<MaterialFace>(f);
+            block.faceTextureIds[f] = textureRegistry.getByName(block.getFaceTexture(face));
+        }
+    }
+}
+
 const BlockMeta& BlockRegistry::get(const BlockId id) const
 {
     if (id >= this->blocks.size())

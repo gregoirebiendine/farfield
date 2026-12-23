@@ -26,7 +26,7 @@ World::World(const Registries& _registries, const InputState& _inputs, const Set
     settings(_settings),
     shader("World/"),
     terrainGenerator(_registries.blockRegistry, _registries.prefabRegistry, 1234),
-    workerPool(workQueue, genResults, meshResults, terrainGenerator, _registries.blockRegistry, _registries.textureRegistry)
+    workerPool(workQueue, genResults, meshResults, terrainGenerator, _registries.blockRegistry)
 {
     // Setup entity vector
     this->entities.reserve(MAX_ENTITY);
