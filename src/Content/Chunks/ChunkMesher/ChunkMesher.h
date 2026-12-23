@@ -8,11 +8,11 @@ using ChunkMeshMap = std::unordered_map<ChunkPos, ChunkMesh, ChunkPosHash>;
 
 struct FaceKey
 {
-    bool visible;
-    TextureId texId;
-    BlockRotation rotation;
-    bool transparent;
-    std::array<uint8_t, 4> ao;
+    bool visible{false};
+    TextureId texId{0};
+    BlockRotation rotation{0};
+    bool transparent{true};
+    std::array<uint8_t, 4> ao{3, 3, 3, 3};
 
     bool operator==(const FaceKey&) const = default;
 };

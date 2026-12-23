@@ -127,10 +127,21 @@ void Engine::render() const
     glClearColor(0.509f, 0.784f, 0.898f, 1.0f); // Skybox color
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
+    // DEBUG - Wireframe
+    const auto showWireframe = this->playerController->isWireframed();
+    if (showWireframe)
+        glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
+    //
+
     // Render World
     this->textureRegistry.bind();
     this->textureRegistry.bindSlots();
     this->world->render();
+
+    // DEBUG - Wireframe
+    if (showWireframe)
+        glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
+    //
 
     // Render Player
     this->playerController->render();

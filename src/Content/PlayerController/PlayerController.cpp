@@ -78,7 +78,6 @@ void PlayerController::handleInputs(const InputState& inputs, Viewport& viewport
     // Wireframe view (F2 - Debug)
     if (inputs.isKeyPressed(Inputs::Keys::F2)) {
         this->showWireframe = !this->showWireframe;
-        glPolygonMode(GL_FRONT_AND_BACK, this->showWireframe ? GL_LINE : GL_FILL);
     }
 }
 

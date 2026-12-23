@@ -35,12 +35,12 @@ inline constexpr FaceAxes FACE_AXES[6] = {
 
 inline std::array<int, 3> toLocalCoords(const int face, const int u, const int v, const int slice)
 {
-    const auto& axes = FACE_AXES[face];
+    const auto&[uAxis, vAxis, sliceAxis] = FACE_AXES[face];
     std::array<int, 3> pos{};
 
-    pos[axes.uAxis] = u;
-    pos[axes.vAxis] = v;
-    pos[axes.sliceAxis] = slice;
+    pos[uAxis] = u;
+    pos[vAxis] = v;
+    pos[sliceAxis] = slice;
     return pos;
 }
 
@@ -49,10 +49,6 @@ void ChunkMesher::buildMesh(Padded& chunkData, const BlockRegistry& blockRegistr
     out.clear();
 
     for (int face = 0; face < 6; ++face) {
-        // Keep UP face
-        if (face != 4)
-            continue;
-
         for (int slice = 0; slice < 16 ; ++slice) {
             FaceKey mask[16][16];
 
@@ -76,11 +72,10 @@ void ChunkMesher::buildMesh(Padded& chunkData, const BlockRegistry& blockRegistr
                         continue;
 
                     std::array<uint8_t, 4> ao{3, 3, 3, 3};
-                    // Commented for debug (Greedy meshing)
-                    // if (!transparent) {
-                    //     for (int c = 0; c < 4; ++c)
-                    //         ao[c] = ChunkMesher::computeAO(chunkData, blockRegistry, lx, ly, lz, face, c);
-                    // }
+                    if (!transparent) {
+                        for (int c = 0; c < 4; ++c)
+                            ao[c] = computeAO(chunkData, blockRegistry, lx, ly, lz, face, c);
+                    }
 
                     const auto materialFace = static_cast<MaterialFace>(face);
                     const TextureId texId = textureRegistry.getByName(getTextureName(meta, materialFace, rotation));
@@ -95,7 +90,7 @@ void ChunkMesher::buildMesh(Padded& chunkData, const BlockRegistry& blockRegistr
                 }
             }
 
-            // GLOUTON | TODO : do a function
+            // GLOUTON ALGO | TODO : do a function
             for (int u = 0; u < 16; ++u) {
                 for (int v = 0; v < 16; ++v) {
                     if (!mask[u][v].visible)
@@ -105,11 +100,23 @@ void ChunkMesher::buildMesh(Padded& chunkData, const BlockRegistry& blockRegistr
                     int w = 1;
                     int h = 1;
 
-                    while (u + w < 16 && mask[u + w][v].visible && mask[u + w][v] == key) {
-                        w++;
+                    // Extend greedy box horizontally
+                    while (u + w < 16) {
+                        if (!mask[u + w][v].visible || mask[u + w][v] != key)
+                            break;
+                        w = w + 1;
                     }
-                    for (int j = u; j < u + w - 1; ++j) {
-                        if (!mask[j][v + h].visible || mask[j][v + h] == key || v + h == 16)
+
+                    // Extend greedy box vertically
+                    while (v + h < 16) {
+                        bool canExtend = true;
+                        for (int x = u; x < u + w; ++x) {
+                            if (!mask[x][v + h].visible || mask[x][v + h] != key) {
+                                canExtend = false;
+                                break;
+                            }
+                        }
+                        if (!canExtend)
                             break;
                         h++;
                     }
@@ -119,11 +126,12 @@ void ChunkMesher::buildMesh(Padded& chunkData, const BlockRegistry& blockRegistr
                     size[axes.uAxis] = w;
                     size[axes.vAxis] = h;
                     const auto [qx, qy, qz] = toLocalCoords(face, u, v, slice);
+
                     emitQuad(out, qx, qy, qz, size[0], size[1], size[2], face, key.rotation, key.texId, key.ao);
 
-                    // reset
-                    for (int k = u; k < u + w - 1; ++k) {
-                        for (int l = v; l < v + h - 1; ++l) {
+                    // Reset the mask after emitting quads
+                    for (int k = u; k < u + w; ++k) {
+                        for (int l = v; l < v + h; ++l) {
                             mask[k][l].visible = false;
                         }
                     }

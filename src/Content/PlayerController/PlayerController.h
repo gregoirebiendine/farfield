@@ -20,7 +20,7 @@ class PlayerController
     ECS::CameraSystem& cameraSystem;
     ECS::Hotbar& hotbarComponent;
 
-    // DEBUG - Wireframe state
+    // DEBUG - Wireframe view
     bool showWireframe = false;
 
     void placeBlock(const glm::vec3& forward) const;
@@ -32,7 +32,10 @@ class PlayerController
         void render();
         void handleInputs(const InputState& inputs, Viewport& viewport);
 
-        GUIController& getGUI() { return this->gui; };
+        GUIController& getGUI() { return this->gui; }
+
+        // DEBUG - Wireframe voew
+        bool isWireframed() const { return this->showWireframe; }
 };
 
 

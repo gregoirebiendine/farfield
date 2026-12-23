@@ -1,11 +1,6 @@
 #ifndef FARFIELD_DEBUGAABBSYSTEM_H
 #define FARFIELD_DEBUGAABBSYSTEM_H
 
-// =============================================================================
-// DEBUG - CollisionBox AABB outline renderer
-// Remove this entire file and its references in World.cpp to disable debug AABB
-// =============================================================================
-
 #include "Shader.h"
 #include "VAO.h"
 #include "ECS/ISystem.h"
@@ -25,7 +20,7 @@ namespace ECS
         VAO vao;
         int vertexCount = 0;
 
-        // DEBUG - Build a unit cube wireframe outline (12 edges as thin quads)
+        // Build a unit cube wireframe outline (12 edges as thin quads)
         // The cube goes from (0,0,0) to (1,1,1) and is scaled/translated per entity
         static std::vector<GLfloat> buildUnitCubeOutline()
         {
@@ -91,7 +86,6 @@ namespace ECS
         }
 
     public:
-        // DEBUG - Reuses the Outline shader (simple MVP + solid color)
         DebugAABBSystem() :
             shader("Outline/")
         {
@@ -103,7 +97,6 @@ namespace ECS
             this->vao.unbind();
         }
 
-        // DEBUG - Call from World::update() to pass camera matrices
         void setViewMatrix(const glm::mat4& view)
         {
             this->shader.setViewMatrix(view);
@@ -114,7 +107,6 @@ namespace ECS
             this->shader.setProjectionMatrix(projection);
         }
 
-        // DEBUG - Renders AABB wireframe for every entity with Position + CollisionBox
         void render(Handler& handler) override
         {
             auto view = handler.query<Position, CollisionBox>();
@@ -130,7 +122,6 @@ namespace ECS
             {
                 const glm::vec3& h = box.halfExtents;
 
-                // DEBUG - Compute AABB size: width = 2*halfExt.x, height = 2*halfExt.y, depth = 2*halfExt.z
                 // Position is at feet, Y extends upward by halfExt.y * 2
                 glm::vec3 aabbMin = { pos.x - h.x, pos.y,            pos.z - h.z };
                 glm::vec3 aabbSize = { h.x * 2.0f,  h.y * 2.0f,      h.z * 2.0f };

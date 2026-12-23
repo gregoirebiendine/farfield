@@ -9,7 +9,7 @@
 #include "Systems/FacingSystem.h"
 #include "Systems/MovementSystem.h"
 #include "Systems/CollisionSystem.h"
-#include "Systems/DebugAABBSystem.h" // DEBUG - AABB outline renderer
+#include "Systems/DebugAABBSystem.h" // AABB outline renderer
 
 #include "Components/Movements.h"
 #include "Components/Gravity.h"
@@ -171,7 +171,6 @@ void World::update()
     this->drainMeshResults(GPU_UPLOAD_BUDGET_MS);
     this->unloadFar(center, viewDist + 2);
 
-    // DEBUG - Update AABB debug renderer matrices
     // auto& debugAABB = this->scheduler.getSystem<ECS::DebugAABBSystem>();
     // debugAABB.setProjectionMatrix(p);
     // debugAABB.setViewMatrix(v);
@@ -329,9 +328,7 @@ void World::fillMeshQueue()
             break;
 
         const auto wit = this->chunks.find(*it);
-        if (wit == this->chunks.end()
-            || wit->second.state != ChunkState::TERRAIN_DONE
-            || wit->second.readyNeighbours < 6)
+        if (wit == this->chunks.end() || wit->second.state != ChunkState::TERRAIN_DONE || wit->second.readyNeighbours < 6)
         {
             ++it;
             continue;
@@ -344,11 +341,6 @@ void World::fillMeshQueue()
             c.state = ChunkState::READY;
             this->meshes.erase(*it);
             it = this->meshCandidates.erase(it);
-            continue;
-        }
-
-        if (c.readyNeighbours < 6) {
-            ++it;
             continue;
         }
 

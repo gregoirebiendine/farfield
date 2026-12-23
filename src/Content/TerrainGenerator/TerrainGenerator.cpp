@@ -33,8 +33,8 @@ ChunkData TerrainGenerator::generate(const ChunkPos &cp) const
 
 ChunkData TerrainGenerator::generateFlatWorld(const ChunkPos &cp) const
 {
-    // Flat world : grass at Y=60
-    constexpr int FLAT_Y = 60;
+    // Flat world : grass at Y=64
+    constexpr int FLAT_Y = 64;
 
     ChunkData chunk;
     chunk.uniform = false;
