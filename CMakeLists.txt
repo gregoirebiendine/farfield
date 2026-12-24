@@ -57,6 +57,8 @@ set(
     ${CMAKE_SOURCE_DIR}/src/Content/Meshes/EntityMeshData
     ${CMAKE_SOURCE_DIR}/src/Content/PlayerController
     ${CMAKE_SOURCE_DIR}/src/Content/TerrainGenerator
+    ${CMAKE_SOURCE_DIR}/src/Content/TerrainGenerator/ClassicTerrainGenerator
+    ${CMAKE_SOURCE_DIR}/src/Content/TerrainGenerator/FlatTerrainGenerator
     ${CMAKE_SOURCE_DIR}/src/Content/World
     ${CMAKE_SOURCE_DIR}/src/Content/Registries/
     ${CMAKE_SOURCE_DIR}/src/Content/Registries/BlockRegistry

@@ -54,8 +54,8 @@ namespace TerrainNoise
     // Handles ground height without calculating chunks
     inline int groundHeight(const WorldSeeds& seeds, const int wx, const int wz) noexcept
     {
-        const float x = static_cast<float>(wx);
-        const float z = static_cast<float>(wz);
+        const auto x = static_cast<float>(wx);
+        const auto z = static_cast<float>(wz);
 
         const float base = fbm(seeds.height, x, z, 4, 0.010f);
         const float relief = fbm(seeds.relief, x, z, 2, 0.045f);
