@@ -1,13 +1,12 @@
 #ifndef FARFIELD_CLASSICTERRAINGENERATOR_H
 #define FARFIELD_CLASSICTERRAINGENERATOR_H
 
-#include "ITerrainGenerator.h"
+#include "ATerrainGenerator.h"
 
-class ClassicTerrainGenerator : protected ITerrainGenerator
+class ClassicTerrainGenerator : public ATerrainGenerator
 {
-    protected:
-        [[nodiscard]] ChunkData generateTerrain(const ChunkPos &cp) const override;
-        [[nodiscard]] HeightMap computeHeightMap(int cx, int cz) const override;
+    [[nodiscard]] ChunkData generateTerrain(const ChunkPos &cp) const;
+    [[nodiscard]] HeightMap computeHeightMap(int cx, int cz) const;
 
     public:
         explicit ClassicTerrainGenerator(const BlockRegistry& _blockRegistry, const PrefabRegistry& _prefabRegistry, uint64_t playerSeed);

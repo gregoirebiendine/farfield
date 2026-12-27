@@ -10,7 +10,7 @@
 #include <vector>
 
 #include "Padded.h"
-#include "../../Content/TerrainGenerator/ClassicTerrainGenerator/ClassicTerrainGenerator.h"
+#include "ITerrainGenerator.h"
 #include "ChunkMesher.h"
 #include "ChunkData.h"
 
@@ -151,7 +151,7 @@ class WorkQueue
 
 class ChunkWorkerPool
 {
-    const ClassicTerrainGenerator& terrainGenerator;
+    const ITerrainGenerator& terrainGenerator;
     const BlockRegistry& blockRegistry;
 
     WorkQueue& workQueue;
@@ -166,7 +166,7 @@ class ChunkWorkerPool
             WorkQueue& workQueue,
             ResultQueue<GenResult>& genResults,
             ResultQueue<MeshResult>& meshResults,
-            const ClassicTerrainGenerator& generator,
+            const ITerrainGenerator& generator,
             const BlockRegistry& blockRegistry
         );
         ~ChunkWorkerPool();

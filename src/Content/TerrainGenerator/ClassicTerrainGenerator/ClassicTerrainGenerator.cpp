@@ -1,7 +1,7 @@
 #include "ClassicTerrainGenerator.h"
 
 ClassicTerrainGenerator::ClassicTerrainGenerator(const BlockRegistry& _blockRegistry, const PrefabRegistry& _prefabRegistry, const uint64_t playerSeed) :
-    ITerrainGenerator(_blockRegistry, _prefabRegistry, playerSeed)
+    ATerrainGenerator(_blockRegistry, _prefabRegistry, playerSeed)
 {}
 
 ChunkData ClassicTerrainGenerator::generate(const ChunkPos &cp) const
@@ -20,7 +20,6 @@ ChunkData ClassicTerrainGenerator::generate(const ChunkPos &cp) const
 
 ChunkData ClassicTerrainGenerator::generateTerrain(const ChunkPos& cp) const
 {
-    constexpr auto DT = Constants::Generation::DIRT_LAYER_THICKNESS;
     const HeightMap heightMap = this->computeHeightMap(cp.x, cp.z);
     const int y0 = cp.y * CS;
     ChunkData chunk;
