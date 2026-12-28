@@ -155,13 +155,19 @@
       "rotation": "NONE",
       "textures": ["emerald_ore"]
     },
-
     {
       "name": "furnace",
       "transparent": false,
       "hardness": 1,
       "rotation": "HORIZONTAL",
       "textures": ["furnace_front","furnace_side","furnace_side","furnace_side","furnace_top","furnace_top"]
+    },
+    {
+      "name": "bedrock",
+      "transparent": false,
+      "hardness": 0.0,
+      "rotation": "NONE",
+      "textures": ["bedrock"]
     }
   ]
 }

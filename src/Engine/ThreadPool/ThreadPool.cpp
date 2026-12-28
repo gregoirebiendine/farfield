@@ -29,7 +29,7 @@ ChunkWorkerPool::ChunkWorkerPool(
     WorkQueue& workQueue,
     ResultQueue<GenResult>& genResults,
     ResultQueue<MeshResult>& meshResults,
-    const TerrainGenerator& generator,
+    const ITerrainGenerator& generator,
     const BlockRegistry& blockRegistry
 ) :
     terrainGenerator(generator),

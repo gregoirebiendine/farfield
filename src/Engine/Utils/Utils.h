@@ -20,6 +20,9 @@ namespace glm {
 
 namespace Files
 {
+    /**
+     * Create a path from resouces/
+     */
     static std::string getResourcesPath(const std::string& path)
     {
         return RESOURCES_PATH + path;

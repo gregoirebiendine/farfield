@@ -15,6 +15,8 @@
 #include "MeshRegistry.h"
 #include "ChunkMesher.h"
 #include "ChunkPos.h"
+#include "FlatTerrainGenerator.h"
+#include "ClassicTerrainGenerator.h"
 #include "Frustum.h"
 #include "InputState.h"
 #include "ItemRegistry.h"
@@ -22,7 +24,7 @@
 #include "Registries.h"
 #include "Settings.h"
 #include "Shader.h"
-#include "TerrainGenerator.h"
+#include "ITerrainGenerator.h"
 #include "ThreadPool.h"
 #include "ECS/ISystem.h"
 
@@ -44,7 +46,7 @@ class World {
     const Settings& settings;
 
     // World gen
-    TerrainGenerator terrainGenerator;
+    std::unique_ptr<ITerrainGenerator> terrainGenerator;
     ChunkMap chunks;
     ChunkMeshMap meshes;
 
@@ -58,7 +60,7 @@ class World {
 
     // Render
     Shader shader;
-    Frustum frustum;
+    Frustum frustum{};
     bool isSimulationReady = false;
 
     // Entities
