@@ -43,12 +43,16 @@ void BlockRegistry::registerBlocksFromFile(const std::string& registerNamespace)
     std::ifstream file(blocksFile);
     json data = json::parse(file);
 
-    if (data.is_null() || !data.contains("blocks") || data["blocks"].empty())
+    if (data.is_null() || !data.contains("blocks") || data["blocks"].empty()) {
+        file.close();
         throw std::runtime_error("[BlockRegistry] Loaded file isn't valid : " + blocksFile);
+    }
 
     for (const auto& block : data["blocks"]) {
-        if (!block.contains("textures") || block["textures"].empty())
+        if (!block.contains("textures") || block["textures"].empty()) {
+            file.close();
             throw std::runtime_error("[BlockRegistry] Block definition requires an array of textures : " + block["name"].get<std::string>());
+        }
 
         const std::vector<std::string> extractedTextures = block["textures"];
         BlockFaces blockFaces{};

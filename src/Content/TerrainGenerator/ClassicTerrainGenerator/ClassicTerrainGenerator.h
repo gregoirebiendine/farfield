@@ -2,10 +2,13 @@
 #define FARFIELD_CLASSICTERRAINGENERATOR_H
 
 #include "ATerrainGenerator.h"
+#include "TerrainLayers.h"
 
 class ClassicTerrainGenerator : public ATerrainGenerator
 {
-    [[nodiscard]] ChunkData generateTerrain(const ChunkPos &cp) const;
+    TerrainLayers layers;
+
+    [[nodiscard]] ChunkData generateTerrain(const ChunkPos &cp, const HeightMap& heightMap, int y0) const;
     [[nodiscard]] HeightMap computeHeightMap(int cx, int cz) const;
 
     public:

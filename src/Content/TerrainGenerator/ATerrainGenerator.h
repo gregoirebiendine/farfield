@@ -15,21 +15,12 @@ constexpr auto CS = Constants::Chunk::SIZE;
 constexpr auto TREE_R = Constants::Generation::TREE_MAX_R;
 constexpr auto TREE_H = Constants::Generation::TREE_MAX_H;
 constexpr auto TREE_CELL = Constants::Generation::TREE_CELL;
-constexpr auto DT = Constants::Generation::DIRT_LAYER_THICKNESS;
+constexpr auto DIRT_THICKNESS = Constants::Generation::DIRT_LAYER_THICKNESS;
 
 struct HeightMap {
     std::array<int, Constants::Chunk::AREA> h{};
     int min = 0;
     int max = 0;
-
-    HeightMap() = default;
-
-    explicit HeightMap(const int y)
-    {
-        h.fill(64);
-        min = y;
-        max = y;
-    }
 };
 
 class ATerrainGenerator : public ITerrainGenerator
@@ -43,6 +34,7 @@ class ATerrainGenerator : public ITerrainGenerator
         WorldSeeds seeds;
 
         // Material cache
+        const Material bedrock;
         const Material stone;
         const Material dirt;
         const Material grass;

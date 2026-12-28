@@ -2,7 +2,7 @@
 #define FARFIELD_NOISE_H
 
 #include <cmath>
-#include <stdint.h>
+#include <cstdint>
 #include "Seed.h"
 
 namespace TerrainNoise

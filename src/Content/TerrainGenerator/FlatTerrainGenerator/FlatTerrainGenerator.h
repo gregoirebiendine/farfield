@@ -2,12 +2,15 @@
 #define FARFIELD_FLATTERRAINGENERATOR_H
 
 #include "ATerrainGenerator.h"
+#include "TerrainLayers.h"
 
 class FlatTerrainGenerator : public ATerrainGenerator
 {
-    // Flat generation specifics
-    // HeightMap heightMap;
-    int flatLevel;
+    // Flat generation level (Y=64)
+    unsigned int flatLevel;
+
+    // Terrain material layers
+    TerrainLayers layers;
 
     [[nodiscard]] ChunkData generateTerrain(const ChunkPos &cp) const;
 

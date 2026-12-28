@@ -1,9 +1,10 @@
 #include "ATerrainGenerator.h"
 
-ATerrainGenerator::ATerrainGenerator(const BlockRegistry& _blockRegistry, const PrefabRegistry& _prefabRegistry, const uint64_t playerSeed) :
-    blockRegistry{_blockRegistry},
+ATerrainGenerator::ATerrainGenerator(const BlockRegistry& _blockRegistry, const PrefabRegistry& _prefabRegistry, const uint64_t playerSeed) : blockRegistry
+    {_blockRegistry},
     prefabRegistry{_prefabRegistry},
     seeds(playerSeed),
+    bedrock(Material::pack(this->blockRegistry.getByName("core:bedrock"), 0)),
     stone(Material::pack(this->blockRegistry.getByName("core:stone"), 0)),
     dirt(Material::pack(this->blockRegistry.getByName("core:dirt"), 0)),
     grass(Material::pack(this->blockRegistry.getByName("core:grass"), 0)),

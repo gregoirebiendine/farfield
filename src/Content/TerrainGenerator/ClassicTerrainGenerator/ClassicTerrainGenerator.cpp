@@ -1,15 +1,22 @@
 #include "ClassicTerrainGenerator.h"
 
 ClassicTerrainGenerator::ClassicTerrainGenerator(const BlockRegistry& _blockRegistry, const PrefabRegistry& _prefabRegistry, const uint64_t playerSeed) :
-    ATerrainGenerator(_blockRegistry, _prefabRegistry, playerSeed)
+    ATerrainGenerator(_blockRegistry, _prefabRegistry, playerSeed),
+    layers({
+        {0, this->bedrock},
+    }, {
+        {0, this->grass},
+        {1, this->dirt},
+        {DIRT_THICKNESS, this->stone},
+    })
 {}
 
 ChunkData ClassicTerrainGenerator::generate(const ChunkPos &cp) const
 {
     const HeightMap heightMap = computeHeightMap(cp.x, cp.z);
     const int y0 = cp.y * CS;
-    ChunkData chunkData = this->generateTerrain(cp);
 
+    ChunkData chunkData = this->generateTerrain(cp, heightMap, y0);
     if (y0 <= heightMap.max + Constants::Generation::TREE_MAX_H && y0 + CS - 1 >= heightMap.min)
         this->generateDecoration(cp, chunkData);
 
@@ -18,14 +25,12 @@ ChunkData ClassicTerrainGenerator::generate(const ChunkPos &cp) const
 }
 
 
-ChunkData ClassicTerrainGenerator::generateTerrain(const ChunkPos& cp) const
+ChunkData ClassicTerrainGenerator::generateTerrain(const ChunkPos& cp, const HeightMap& heightMap, const int y0) const
 {
-    const HeightMap heightMap = this->computeHeightMap(cp.x, cp.z);
-    const int y0 = cp.y * CS;
     ChunkData chunk;
 
     // Chunk is under Y=0
-    if (cp.y * CS < 0) {
+    if (y0 < 0) {
         return chunk;
     }
 
@@ -34,27 +39,17 @@ ChunkData ClassicTerrainGenerator::generateTerrain(const ChunkPos& cp) const
         return chunk;
     }
 
-    // Chunk is under dirt layer (= full stone)
-    if (y0 + CS - 1 < heightMap.min - DT) {
-        chunk.id = this->stone;
-        return chunk;
-    }
-
     chunk.uniform = false;
     chunk.blocks.assign(Constants::Chunk::VOLUME, this->air);
     for (auto ly = 0; ly < CS; ly++) {
         for (auto lz = 0; lz < CS; lz++) {
             for (auto lx = 0; lx < CS; lx++) {
-                const auto h = heightMap.h[lz * CS + lx];
-                const auto wy = y0 + ly;
+                const int h = heightMap.h[lz * CS + lx];
+                const int wy = y0 + ly;
                 Material currentMaterial = this->air;
 
-                if (wy <= h - DT)
-                    currentMaterial = this->stone;
-                else if (wy > h - DT && wy < h)
-                    currentMaterial = this->dirt;
-                else if (wy == h)
-                    currentMaterial = this->grass;
+                if (wy <= h)
+                    currentMaterial = this->layers.get(wy, h);
                 chunk.blocks[ChunkPos::localCoordsToIndex(lx, ly, lz)] = currentMaterial;
             }
         }

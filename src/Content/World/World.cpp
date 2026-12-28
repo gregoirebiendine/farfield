@@ -25,7 +25,7 @@ World::World(const Registries& _registries, const InputState& _inputs, const Set
     inputs(_inputs),
     settings(_settings),
     shader("World/"),
-    terrainGenerator(std::make_unique<FlatTerrainGenerator>(
+    terrainGenerator(std::make_unique<ClassicTerrainGenerator>(
         _registries.blockRegistry, _registries.prefabRegistry, 1234
     )),
     workerPool(workQueue, genResults, meshResults, *terrainGenerator, _registries.blockRegistry)

@@ -2,8 +2,14 @@
 
 FlatTerrainGenerator::FlatTerrainGenerator(const BlockRegistry& _blockRegistry, const PrefabRegistry& _prefabRegistry, const uint64_t playerSeed) :
     ATerrainGenerator(_blockRegistry, _prefabRegistry, playerSeed),
-    // heightMap(64),
-    flatLevel(64)
+    flatLevel(64),
+    layers({
+        {0, this->bedrock},
+        {flatLevel, this->grass}
+    }, {
+        {1, this->dirt},
+        {DIRT_THICKNESS, this->stone},
+    })
 {}
 
 ChunkData FlatTerrainGenerator::generate(const ChunkPos &cp) const
@@ -11,8 +17,8 @@ ChunkData FlatTerrainGenerator::generate(const ChunkPos &cp) const
     ChunkData chunkData = this->generateTerrain(cp);
     const int y0 = cp.y * CS;
 
-    // TODO : Should be removed because flat terrain doesn't have trees
-    if (y0 <= this->flatLevel + Constants::Generation::TREE_MAX_H && y0 + CS - 1 >= this->flatLevel)
+    // TODO : Should be removed because flat terrain doesn't have trees (currenlty kept for debugging)
+    if (y0 <= this->flatLevel + TREE_H && y0 + CS - 1 >= this->flatLevel)
         this->generateDecoration(cp, chunkData);
 
     chunkData.compact();
@@ -34,27 +40,16 @@ ChunkData FlatTerrainGenerator::generateTerrain(const ChunkPos &cp) const
         return chunk;
     }
 
-    // Chunk is under dirt layer (= full stone)
-    if (y0 + CS - 1 < this->flatLevel - DT) {
-        chunk.id = this->stone;
-        return chunk;
-    }
-
     chunk.uniform = false;
     chunk.blocks.assign(Constants::Chunk::VOLUME, this->air);
     for (auto ly = 0; ly < CS; ly++) {
         for (auto lz = 0; lz < CS; lz++) {
             for (auto lx = 0; lx < CS; lx++) {
-                const auto h = this->flatLevel;
                 const auto wy = y0 + ly;
                 Material currentMaterial = this->air;
 
-                if (wy <= h - DT)
-                    currentMaterial = this->stone;
-                else if (wy > h - DT && wy < h)
-                    currentMaterial = this->dirt;
-                else if (wy == h)
-                    currentMaterial = this->grass;
+                if (wy <= this->flatLevel)
+                    currentMaterial = this->layers.get(wy, this->flatLevel);
                 chunk.blocks[ChunkPos::localCoordsToIndex(lx, ly, lz)] = currentMaterial;
             }
         }
@@ -64,5 +59,5 @@ ChunkData FlatTerrainGenerator::generateTerrain(const ChunkPos &cp) const
 
 int FlatTerrainGenerator::getStaticGroundHeight(int wx, int wz) const noexcept
 {
-    return this->flatLevel;
+    return static_cast<int>(this->flatLevel);
 }
