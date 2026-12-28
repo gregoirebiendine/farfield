@@ -11,16 +11,17 @@ PlayerController::PlayerController(World& _world, const MsdfFont& _font, const V
     gui(_font, _viewport, this->world.getRegistries().get<TextureRegistry>(), this->world.getRegistries().get<ItemRegistry>()),
     playerEntity(this->world.getPlayerEntity()),
     cameraSystem(this->world.getECSScheduler().getSystem<ECS::CameraSystem>()),
+    cameraComponent(this->world.getECS().getComponent<ECS::Camera>(this->playerEntity)),
     hotbarComponent(this->world.getECS().getComponent<ECS::Hotbar>(this->playerEntity))
 {}
 
 void PlayerController::update()
 {
     const auto& pos = this->world.getECS().getComponent<ECS::Position>(this->playerEntity);
-    const auto& camera = this->world.getECS().getComponent<ECS::Camera>(this->playerEntity);
     const auto& hotbarInv = this->world.getECS().getComponent<ECS::Hotbar>(this->playerEntity);
 
-    this->gui.update(pos, ECS::CameraSystem::getForwardVector(camera), hotbarInv);
+    this->forwardVector = ECS::CameraSystem::getForwardVector(this->cameraComponent);
+    this->gui.update(pos, this->forwardVector, hotbarInv);
 }
 
 void PlayerController::render()
@@ -33,10 +34,7 @@ void PlayerController::render()
 
 void PlayerController::handleInputs(const InputState& inputs, Viewport& viewport)
 {
-    const auto& camera = this->world.getECS().getComponent<ECS::Camera>(this->playerEntity);
-    const auto& forward = ECS::CameraSystem::getForwardVector(camera);
-
-    this->lastRaycast = Raycast::cast(this->world, this->cameraSystem.getCameraPosition(), forward);
+    this->lastRaycast = Raycast::cast(this->world, this->cameraSystem.getCameraPosition(), this->forwardVector);
 
     // Left Mouse Button (Break block)
     if (inputs.isMouseButtonPressed(Inputs::Mouse::LEFT) && this->lastRaycast.hasHitBlock()) {
@@ -45,7 +43,7 @@ void PlayerController::handleInputs(const InputState& inputs, Viewport& viewport
 
     // Right Mouse Button (Place block)
     if (inputs.isMouseButtonPressed(Inputs::Mouse::RIGHT) && this->lastRaycast.hasHitBlock() && !this->world.isEntityAt(this->lastRaycast.previousPos))
-        this->placeBlock(forward);
+        this->placeBlock(this->forwardVector);
 
     // Middle Mouse Button (Get targeted block in inventory)
     if (inputs.isMouseButtonPressed(Inputs::Mouse::MIDDLE) && this->lastRaycast.hasHitBlock()) {

@@ -5,12 +5,14 @@
 #include <algorithm>
 
 #include <GLFW/glfw3.h>
+#include <glm/glm.hpp>
 
 namespace Inputs
 {
     enum class Keys : uint16_t
     {
         SPACE = GLFW_KEY_SPACE,
+        LEFT_SHIFT = GLFW_KEY_LEFT_SHIFT,
         W = GLFW_KEY_W,
         S = GLFW_KEY_S,
         A = GLFW_KEY_A,
@@ -52,6 +54,8 @@ struct InputState
     bool mouseDown[GLFW_MOUSE_BUTTON_LAST + 1]{};
     bool mousePressed[GLFW_MOUSE_BUTTON_LAST + 1]{};
     bool mouseReleased[GLFW_MOUSE_BUTTON_LAST + 1]{};
+
+    // Scroll
     Inputs::Scroll scroll{Inputs::Scroll::NONE};
 
     // Mouse position

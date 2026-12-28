@@ -7,6 +7,7 @@
 #include "Viewport.h"
 #include "MsdfFont.h"
 #include "GUIController.h"
+#include "Components/PlayerInput.h"
 #include "Systems/CameraSystem.h"
 
 class PlayerController
@@ -14,11 +15,15 @@ class PlayerController
     World& world;
     GUIController gui;
 
-    // Cache
-    Raycast::Hit lastRaycast{};
+    // ECS Cache
     ECS::IEntity& playerEntity;
     ECS::CameraSystem& cameraSystem;
+    ECS::Camera& cameraComponent;
     ECS::Hotbar& hotbarComponent;
+
+    // Controller cache
+    Raycast::Hit lastRaycast{};
+    glm::vec3 forwardVector{};
 
     // DEBUG - Wireframe view
     bool showWireframe = false;
@@ -35,7 +40,7 @@ class PlayerController
         GUIController& getGUI() { return this->gui; }
 
         // DEBUG - Wireframe voew
-        bool isWireframed() const { return this->showWireframe; }
+        [[nodiscard]] bool isWireframed() const { return this->showWireframe; }
 };
 
 

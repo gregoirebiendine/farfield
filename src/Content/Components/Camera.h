@@ -8,6 +8,7 @@ namespace ECS
     struct Camera
     {
         float fov = 90.f;
+        
         float sensitivity = 0.1f;
         float nearPlane = 0.01f;
         float farPlane = 512.f;

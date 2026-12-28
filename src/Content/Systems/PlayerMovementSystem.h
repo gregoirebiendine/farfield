@@ -15,8 +15,10 @@ namespace ECS
 {
     class PlayerMovementSystem : public ISystem
     {
-        // Blocks per second.
+        // Blocks per second
         static constexpr float WALK_SPEED = 4.317f;
+        static constexpr float SPRINT_SPEED = WALK_SPEED * 1.3f; // +30%
+        static constexpr float CROUCH_SPEED = WALK_SPEED * 0.33f; // -66%
         static constexpr float JUMP_SPEED = 9.0f;
 
         public:
@@ -25,7 +27,7 @@ namespace ECS
                 auto view = handler.query<PlayerInput, Camera, Velocity, CollisionBox>();
                 auto& frictionPool = handler.getPool<Friction>();
 
-                view.forEach([&]([[maybe_unused]] const EntityId id, PlayerInput& input, const Camera& camera, Velocity& vel, const CollisionBox& box) {
+                view.forEach([&](const EntityId id, PlayerInput& input, const Camera& camera, Velocity& vel, const CollisionBox& box) {
                     constexpr Friction fallback{};
                     const auto&[tauGround, tauAir] = frictionPool.has(id) ? frictionPool.get(id) : fallback;
 
@@ -46,8 +48,14 @@ namespace ECS
 
                     const float tau = box.isGrounded ? tauGround : tauAir;
                     const float k = 1.f - std::exp(-deltaTime / tau);
+                    float speed = WALK_SPEED;
 
-                    const glm::vec2 target = glm::vec2{wishDir.x, wishDir.z} * WALK_SPEED;
+                    if (input.crouching)
+                        speed = CROUCH_SPEED;
+                    else if (input.direction.z == 1 && input.sprinting)
+                        speed = SPRINT_SPEED;
+
+                    const glm::vec2 target = glm::vec2{wishDir.x, wishDir.z} * speed;
                     glm::vec2 hVel{vel.x, vel.z};
                     hVel += (target - hVel) * k;
                     vel.x = hVel.x;

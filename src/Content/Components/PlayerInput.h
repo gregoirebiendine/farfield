@@ -10,6 +10,9 @@ namespace ECS
     {
         glm::vec3 direction{0.f};
         std::uint8_t jumpBufferFrames = 0;
+        bool sprinting = false;
+        bool crouching = false;
+
     };
 }
 
