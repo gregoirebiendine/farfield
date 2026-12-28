@@ -8,6 +8,7 @@
 #include "PrefabRegistry.h"
 #include "Chunk.h"
 #include "ChunkData.h"
+#include "CoreMaterials.h"
 #include "Noise.h"
 #include "Maths.h"
 
@@ -34,12 +35,7 @@ class ATerrainGenerator : public ITerrainGenerator
         WorldSeeds seeds;
 
         // Material cache
-        const Material bedrock;
-        const Material stone;
-        const Material dirt;
-        const Material grass;
-        const Material air;
-        const Material oakLeaves;
+        CoreMaterials materials;
 
         // Prefab cache
         PrefabId oakTree1;

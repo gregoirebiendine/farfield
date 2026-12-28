@@ -4,13 +4,8 @@ ATerrainGenerator::ATerrainGenerator(const BlockRegistry& _blockRegistry, const 
     {_blockRegistry},
     prefabRegistry{_prefabRegistry},
     seeds(playerSeed),
-    bedrock(Material::pack(this->blockRegistry.getByName("core:bedrock"), 0)),
-    stone(Material::pack(this->blockRegistry.getByName("core:stone"), 0)),
-    dirt(Material::pack(this->blockRegistry.getByName("core:dirt"), 0)),
-    grass(Material::pack(this->blockRegistry.getByName("core:grass"), 0)),
-    air(Material::pack(this->blockRegistry.getByName("core:air"), 0)),
-    oakLeaves(Material::pack(this->blockRegistry.getByName("core:oak_leaves"), 0)),
-    oakTree1(this->prefabRegistry.getByName("oak_tree_1"))
+    materials(_blockRegistry),
+    oakTree1(_prefabRegistry.getByName("oak_tree_1"))
 {}
 
 void ATerrainGenerator::generateDecoration(const ChunkPos &cp, ChunkData &chunkData) const
@@ -95,7 +90,7 @@ void ATerrainGenerator::stampBlock(ChunkData& chunkData, const ChunkPos& cp, con
 
     // Leaves don't override blocks
     const Material existing = chunkData.at(lx, ly, lz);
-    if (!this->blockRegistry.isAir(existing.getBlockId()) && mat.isSameBlock(this->oakLeaves))
+    if (!this->blockRegistry.isAir(existing.getBlockId()) && mat.isSameBlock(this->materials.oakLeaves))
         return;
     chunkData.set(lx, ly, lz, mat);
 }

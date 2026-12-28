@@ -4,11 +4,11 @@ FlatTerrainGenerator::FlatTerrainGenerator(const BlockRegistry& _blockRegistry, 
     ATerrainGenerator(_blockRegistry, _prefabRegistry, playerSeed),
     flatLevel(64),
     layers({
-        {0, this->bedrock},
-        {flatLevel, this->grass}
+        {0, this->materials.bedrock},
+        {flatLevel, this->materials.grass}
     }, {
-        {1, this->dirt},
-        {DIRT_THICKNESS, this->stone},
+        {1, this->materials.dirt},
+        {DIRT_THICKNESS, this->materials.stone},
     })
 {}
 
@@ -41,12 +41,12 @@ ChunkData FlatTerrainGenerator::generateTerrain(const ChunkPos &cp) const
     }
 
     chunk.uniform = false;
-    chunk.blocks.assign(Constants::Chunk::VOLUME, this->air);
+    chunk.blocks.assign(Constants::Chunk::VOLUME, this->materials.air);
     for (auto ly = 0; ly < CS; ly++) {
         for (auto lz = 0; lz < CS; lz++) {
             for (auto lx = 0; lx < CS; lx++) {
                 const auto wy = y0 + ly;
-                Material currentMaterial = this->air;
+                Material currentMaterial = this->materials.air;
 
                 if (wy <= this->flatLevel)
                     currentMaterial = this->layers.get(wy, this->flatLevel);

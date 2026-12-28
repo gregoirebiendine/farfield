@@ -3,11 +3,11 @@
 ClassicTerrainGenerator::ClassicTerrainGenerator(const BlockRegistry& _blockRegistry, const PrefabRegistry& _prefabRegistry, const uint64_t playerSeed) :
     ATerrainGenerator(_blockRegistry, _prefabRegistry, playerSeed),
     layers({
-        {0, this->bedrock},
+        {0, this->materials.bedrock},
     }, {
-        {0, this->grass},
-        {1, this->dirt},
-        {DIRT_THICKNESS, this->stone},
+        {0, this->materials.grass},
+        {1, this->materials.dirt},
+        {DIRT_THICKNESS, this->materials.stone},
     })
 {}
 
@@ -40,13 +40,13 @@ ChunkData ClassicTerrainGenerator::generateTerrain(const ChunkPos& cp, const Hei
     }
 
     chunk.uniform = false;
-    chunk.blocks.assign(Constants::Chunk::VOLUME, this->air);
+    chunk.blocks.assign(Constants::Chunk::VOLUME, this->materials.air);
     for (auto ly = 0; ly < CS; ly++) {
         for (auto lz = 0; lz < CS; lz++) {
             for (auto lx = 0; lx < CS; lx++) {
                 const int h = heightMap.h[lz * CS + lx];
                 const int wy = y0 + ly;
-                Material currentMaterial = this->air;
+                Material currentMaterial = this->materials.air;
 
                 if (wy <= h)
                     currentMaterial = this->layers.get(wy, h);
